@@ -496,8 +496,34 @@
         font-size: 1.5rem;
       }
 
+      .product-modal-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
       .product-modal-footer .product-buy {
         padding: 12px 28px;
+      }
+
+      .product-share {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: white;
+        color: var(--text);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .product-share:hover {
+        background: var(--eco-green-light);
+        border-color: var(--eco-green);
+        color: var(--eco-green);
       }
 
       .footer {
@@ -653,7 +679,16 @@
           <div class="product-modal-description" id="product-modal-description"></div>
           <div class="product-modal-footer">
             <span class="product-price" id="product-modal-price">$0</span>
-            <a href="#" target="_blank" rel="noopener noreferrer" class="product-buy" id="product-modal-buy">Comprar</a>
+            <div class="product-modal-actions">
+              <a href="#" target="_blank" rel="noopener noreferrer" class="product-buy" id="product-modal-buy">Comprar</a>
+              <button type="button" class="product-share" id="product-modal-share" aria-label="Compartir producto">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                  <polyline points="16 6 12 2 8 6"/>
+                  <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -715,6 +750,7 @@
           console.warn("No se pudieron cargar los productos:", error);
         } finally {
           hideLoadingOverlay();
+          openProductFromUrl();
         }
       }
 
@@ -838,6 +874,12 @@
           .replace(/[\u0300-\u036f]/g, "");
       }
 
+      function slugify(text) {
+        return normalizeText(text)
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+      }
+
       function bindSearch(allItems, number) {
         const input = document.getElementById("store-search");
         const grid = document.getElementById("store-grid");
@@ -872,8 +914,11 @@
         const modalDescription = document.getElementById("product-modal-description");
         const modalPrice = document.getElementById("product-modal-price");
         const modalBuy = document.getElementById("product-modal-buy");
+        const modalShare = document.getElementById("product-modal-share");
         const grid = document.getElementById("store-grid");
-        if (!overlay || !closeBtn || !modalImg || !modalTitle || !modalDescription || !modalPrice || !modalBuy || !grid) return;
+        if (!overlay || !closeBtn || !modalImg || !modalTitle || !modalDescription || !modalPrice || !modalBuy || !modalShare || !grid) return;
+
+        let currentSlug = "";
 
         function openModal(index) {
           const item = currentStoreItems[index];
@@ -896,6 +941,12 @@
           modalDescription.innerHTML = formatDescription(description || "Producto natural seleccionado para tu bienestar.");
           modalPrice.textContent = price || "Consultar precio";
           modalBuy.href = `https://wa.me/${whatsappNumber}?text=${message}`;
+          currentSlug = slugify(item.name || "");
+          if (currentSlug) {
+            const url = new URL(window.location.href);
+            url.searchParams.set("producto", currentSlug);
+            window.history.replaceState({}, "", url.toString());
+          }
           overlay.classList.add("active");
           document.body.style.overflow = "hidden";
         }
@@ -903,6 +954,10 @@
         function closeModal() {
           overlay.classList.remove("active");
           document.body.style.overflow = "";
+          const url = new URL(window.location.href);
+          url.searchParams.delete("producto");
+          window.history.replaceState({}, "", url.toString());
+          currentSlug = "";
         }
 
         grid.addEventListener("click", (e) => {
@@ -919,7 +974,32 @@
           if (e.key === "Escape" && overlay.classList.contains("active")) closeModal();
         });
 
+        modalShare.addEventListener("click", async () => {
+          if (!currentSlug) return;
+          const url = new URL(window.location.href);
+          url.searchParams.set("producto", currentSlug);
+          const shareUrl = url.toString();
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            modalShare.title = "Link copiado";
+            setTimeout(() => (modalShare.title = ""), 2000);
+          } catch (err) {
+            window.prompt("Copia este link:", shareUrl);
+          }
+        });
+
         setupImageZoom();
+      }
+
+      function openProductFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get("producto");
+        if (!slug || !currentStoreItems.length) return;
+        const index = currentStoreItems.findIndex((item) => slugify(item.name || "") === slug);
+        if (index >= 0) {
+          const modalBtn = document.querySelector(`[data-store-index="${index}"]`);
+          if (modalBtn) modalBtn.click();
+        }
       }
 
       function formatDescription(text) {
