@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal de pacientes | Ecoalfa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body class="bg-slate-100 text-slate-900">
+    <div id="patient-app"></div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+      import {
+        createUserWithEmailAndPassword,
+        getAuth,
+        onAuthStateChanged,
+        signInWithEmailAndPassword,
+        signOut,
+        sendPasswordResetEmail
+      } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+      import {
+        addDoc,
+        collection,
+        doc,
+        getDoc,
+        getDocs,
+        limit,
+        orderBy,
+        query,
+        runTransaction,
+        serverTimestamp,
+        setDoc,
+        where
+      } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+      import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBs85ZtM0tUI5XYypWTze-8xfPJj3EaV5g",
+        authDomain: "ecoalfa-6f9d1.firebaseapp.com",
+        projectId: "ecoalfa-6f9d1",
+        storageBucket: "ecoalfa-6f9d1.firebasestorage.app",
+        messagingSenderId: "760816764581",
+        appId: "1:760816764581:web:31ef204b23ca5980852f4c",
+        measurementId: "G-77WWNZFNY6"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const root = document.querySelector("#patient-app");
+      let currentPatient = null;
+      let doctors = [];
+      let pendingAuthUser = null;
+      const COLOMBIA_TIME_ZONE = "America/Bogota";
+      const DEBUG_PORTAL = true;
+
+      function debugPortal(label, data = null) {
+        if (!DEBUG_PORTAL) return;
+        if (data instanceof Error) {
+          console.error(`[Portal Paciente] ${label}`, {
+            code: data.code,
+            message: data.message,
+            name: data.name,
+            stack: data.stack
+          });
+          return;
+        }
+        console.log(`[Portal Paciente] ${label}`, data ?? "");
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        debugPortal("Cambio de autenticación", user ? { uid: user.uid, email: user.email } : "sin usuario");
+        if (!user) {
+          renderAuth();
+          return;
+        }
+
+        renderLoading();
+
+        try {
+          debugPortal("Buscando perfil de paciente");
+          currentPatient = await getPatientByAuthUser(user);
+          debugPortal("Perfil cargado", { patientId: currentPatient.id, authUid: currentPatient.authUid });
+          debugPortal("Cargando médicos");
+          doctors = await safeGetDoctors();
+          debugPortal("Médicos cargados", { total: doctors.length });
+          renderPortal(user, currentPatient);
+          await loadPortalData(user, currentPatient);
+        } catch (error) {
+          console.error("No fue posible cargar el portal del paciente", error);
+          debugPortal("Fallo crítico cargando portal", error);
+          pendingAuthUser = user;
+          renderCompleteProfile("Tu usuario existe, pero aún no tiene perfil de paciente asociado. Completa tus datos para continuar.");
+        }
+      });
+
+      function renderCompleteProfile(message = "") {
+        root.innerHTML = `
+          <main class="mx-auto max-w-6xl p-6">
+            <section class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
+              <div class="relative overflow-hidden bg-slate-950 px-8 py-10 text-white">
+                <canvas id="hero-canvas" class="absolute inset-0 h-full w-full"></canvas>
+                <div class="relative z-10">
+                  <div class="mb-6 inline-flex items-center gap-4 rounded-3xl border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur">
+                    <img src="./assets/ecoalfa-logo.svg" alt="Logo Ecoalfa" class="h-20 w-20 rounded-2xl bg-white object-contain" />
+                    <div>
+                      <p class="text-sm font-semibold uppercase tracking-[0.3em] text-blue-200">Ecoalfa</p>
+                      <p class="text-sm text-white/70">Completa tu perfil</p>
+                    </div>
+                  </div>
+                  <h1 class="max-w-2xl text-3xl font-black tracking-tight md:text-4xl">Completa tus datos de paciente</h1>
+                </div>
+              </div>
+              <div class="p-6 lg:p-10">
+                ${message ? `<p class="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">${message}</p>` : ""}
+                <form id="complete-profile-form" class="grid gap-4 sm:grid-cols-2">
+                  ${selectField("documentType", "Tipo documento", ["CC", "TI", "CE", "Pasaporte", "PEP", "NIT"])}
+                  ${inputField("documentNumber", "Número de documento", "text", true)}
+                  ${inputField("firstName", "Primer nombre", "text", true)}
+                  ${inputField("middleName", "Segundo nombre", "text", false)}
+                  ${inputField("firstLastName", "Primer apellido", "text", true)}
+                  ${inputField("secondLastName", "Segundo apellido", "text", false)}
+                  ${inputField("email", "Correo electrónico", "email", true)}
+                  ${inputField("phone", "Celular", "tel", true)}
+                  ${selectField("gender", "Género", ["Hombre", "Mujer", "Otro", "Prefiero no decirlo"])}
+                  ${inputField("customGender", "Si elegiste otro, escríbelo", "text", false)}
+                  ${inputField("address", "Dirección", "text", true)}
+                  ${inputField("neighborhood", "Barrio", "text", true)}
+                  ${inputField("municipality", "Municipio", "text", true)}
+                  ${inputField("eps", "EPS", "text", false)}
+                  ${inputField("bloodType", "Grupo sanguíneo", "text", false)}
+                  <div class="sm:col-span-2">
+                    <p id="profile-message" class="hidden rounded-xl px-4 py-3 text-sm"></p>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <button class="w-full rounded-xl bg-blue-700 px-4 py-3 font-semibold text-white" type="submit">Guardar mi perfil y continuar</button>
+                  </div>
+                </form>
+              </div>
+              <div aria-label="Ecoalfa servicios" class="min-h-[200px] bg-white bg-contain bg-center bg-no-repeat sm:min-h-[280px]" style="background-image: url('./assets/ecoalfa-banner.jpeg');"></div>
+            </section>
+          </main>
+        `;
+        initHeroCanvas();
+        if (pendingAuthUser?.email) {
+          const emailInput = document.querySelector("#email");
+          if (emailInput) {
+            emailInput.value = pendingAuthUser.email;
+          }
+        }
+        
+        document.querySelector("#complete-profile-form").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          
+          if (!pendingAuthUser) {
+            showProfileMessage("Error: No hay usuario autenticado. Recarga la página.", "error");
+            return;
+          }
+          
+          try {
+            await createPatientProfile(pendingAuthUser.uid, form);
+            showProfileMessage("Perfil guardado exitosamente. Redirigiendo...", "success");
+            setTimeout(() => location.reload(), 1500);
+          } catch (error) {
+            console.error("Error guardando perfil:", error);
+            if (error.message === "linked-success") {
+              showProfileMessage("¡Cuenta vinculada exitosamente! Redirigiendo...", "success");
+              setTimeout(() => location.reload(), 2000);
+            } else if (error.message === "user-cancelled-link") {
+              showProfileMessage("Debes vincular con el paciente existente para continuar.", "error");
+            } else {
+              showProfileMessage("No fue posible guardar el perfil. Intenta de nuevo.", "error");
+            }
+          }
+        });
+      }
+
+      function showProfileMessage(message, type) {
+        const box = document.querySelector("#profile-message");
+        box.className = `rounded-xl px-4 py-3 text-sm ${type === "success" ? "bg-blue-50 text-blue-700" : "bg-red-50 text-red-700"}`;
+        box.textContent = message;
+        box.classList.remove("hidden");
+      }
+
+      function renderAuth(message = "") {
+        root.innerHTML = `
+          <main class="mx-auto max-w-6xl p-6">
+            <section class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
+              <div class="relative overflow-hidden bg-slate-950 px-8 py-10 text-white">
+                <canvas id="hero-canvas" class="absolute inset-0 h-full w-full"></canvas>
+                <div class="relative z-10 grid gap-8 lg:grid-cols-[1fr_420px] lg:items-center">
+                  <div>
+                    <div class="mb-6 inline-flex items-center gap-4 rounded-3xl border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur">
+                      <img src="./assets/ecoalfa-logo.svg" alt="Logo Ecoalfa" class="h-20 w-20 rounded-2xl bg-white object-contain" />
+                      <div>
+                        <p class="text-sm font-semibold uppercase tracking-[0.3em] text-blue-200">Ecoalfa</p>
+                        <p class="text-sm text-white/70">Su salud es lo más importante</p>
+                      </div>
+                    </div>
+                    <h1 class="max-w-2xl text-4xl font-black tracking-tight md:text-6xl">Portal digital de pacientes</h1>
+                    <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-200">Consulta tus citas, facturas, medicamentos e historia clínica en un espacio privado, moderno y conectado con Ecoalfa.</p>
+                    <div class="mt-8 grid gap-4 sm:grid-cols-3">
+                      <div class="rounded-3xl border border-white/10 bg-white/10 p-5 shadow-xl backdrop-blur"><strong>Mis citas</strong><p class="mt-1 text-sm text-blue-100">Agenda y seguimiento.</p></div>
+                      <div class="rounded-3xl border border-white/10 bg-white/10 p-5 shadow-xl backdrop-blur"><strong>Mi historia</strong><p class="mt-1 text-sm text-sky-100">Resumen clínico seguro.</p></div>
+                      <div class="rounded-3xl border border-white/10 bg-white/10 p-5 shadow-xl backdrop-blur"><strong>Mis compras</strong><p class="mt-1 text-sm text-lime-100">Facturas y fórmulas.</p></div>
+                    </div>
+                  </div>
+
+                <div class="rounded-3xl border border-white/10 bg-white/95 p-6 text-slate-900 shadow-2xl backdrop-blur">
+                  <div class="mb-5 grid grid-cols-2 gap-2 rounded-2xl bg-white p-1">
+                    <button id="show-login" class="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white" type="button">Ingresar</button>
+                    <button id="show-register" class="rounded-xl px-4 py-2 text-sm font-semibold text-slate-600" type="button">Registrarme</button>
+                  </div>
+                  ${message ? `<p class="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">${message}</p>` : ""}
+                  <div id="auth-panel"></div>
+                </div>
+                </div>
+              </div>
+              <div
+                aria-label="Ecoalfa servicios"
+                class="min-h-[260px] bg-white bg-contain bg-center bg-no-repeat sm:min-h-[320px]"
+                style="background-image: url('./assets/ecoalfa-banner.jpeg');"
+              ></div>
+            </section>
+          </main>
+        `;
+
+        bindAuthTabs();
+        renderLoginForm();
+        initHeroCanvas();
+      }
+
+      function renderLoginForm() {
+        document.querySelector("#auth-panel").innerHTML = `
+          <form id="login-form" class="space-y-4">
+            <label class="block text-sm font-medium">Correo electrónico<input id="login-email" type="email" required class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3" /></label>
+            <label class="block text-sm font-medium">Contraseña<input id="login-password" type="password" required class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3" /></label>
+            <p id="auth-message" class="hidden rounded-xl px-4 py-3 text-sm"></p>
+            <button class="w-full rounded-xl bg-blue-700 px-4 py-3 font-semibold text-white" type="submit">Entrar a mi portal</button>
+            <div class="text-center">
+              <button id="forgot-password" type="button" class="text-sm text-blue-600 hover:text-blue-800 underline">¿Olvidaste tu contraseña?</button>
+            </div>
+          </form>
+        `;
+
+        document.querySelector("#login-form").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          try {
+            await signInWithEmailAndPassword(auth, event.currentTarget["login-email"].value.trim(), event.currentTarget["login-password"].value);
+          } catch (error) {
+            console.error("Login paciente falló", error);
+            showAuthMessage("No fue posible ingresar. Verifica correo y contraseña.", "error");
+          }
+        });
+
+        document.querySelector("#forgot-password").addEventListener("click", async () => {
+          const email = document.querySelector("#login-email").value.trim();
+          if (!email) {
+            showAuthMessage("Por favor ingresa tu correo electrónico.", "error");
+            return;
+          }
+          try {
+            await sendPasswordResetEmail(auth, email);
+            showAuthMessage("Se ha enviado un enlace de recuperación a tu correo. Revisa tu bandeja de entrada.", "success");
+          } catch (error) {
+            console.error("Error enviando reset:", error);
+            showAuthMessage("No fue posible enviar el enlace. Verifica el correo e intenta de nuevo.", "error");
+          }
+        });
+      }
+
+      function renderRegisterForm() {
+        document.querySelector("#auth-panel").innerHTML = `
+          <form id="register-form" class="space-y-5">
+            <div class="grid gap-4 sm:grid-cols-2">
+              ${selectField("documentType", "Tipo documento", ["CC", "TI", "CE", "Pasaporte", "PEP", "NIT"])}
+              ${inputField("documentNumber", "Número de documento", "text", true)}
+              ${inputField("firstName", "Primer nombre", "text", true)}
+              ${inputField("middleName", "Segundo nombre", "text", false)}
+              ${inputField("firstLastName", "Primer apellido", "text", true)}
+              ${inputField("secondLastName", "Segundo apellido", "text", false)}
+              ${inputField("email", "Correo electrónico", "email", true)}
+              ${inputField("phone", "Celular", "tel", true)}
+              ${inputField("password", "Contraseña", "password", true)}
+              ${selectField("gender", "Género", ["Hombre", "Mujer", "Otro", "Prefiero no decirlo"])}
+              ${inputField("customGender", "Si elegiste otro, escríbelo", "text", false)}
+              ${inputField("address", "Dirección", "text", true)}
+              ${inputField("neighborhood", "Barrio", "text", true)}
+              ${inputField("municipality", "Municipio", "text", true)}
+              ${inputField("eps", "EPS", "text", false)}
+              ${inputField("bloodType", "Grupo sanguíneo", "text", false)}
+            </div>
+            <p id="auth-message" class="hidden rounded-xl px-4 py-3 text-sm"></p>
+            <button class="w-full rounded-xl bg-blue-700 px-4 py-3 font-semibold text-white" type="submit">Crear mi usuario de paciente</button>
+          </form>
+        `;
+
+        document.querySelector("#register-form").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const submitButton = form.querySelector("button[type='submit']");
+          submitButton.disabled = true;
+          submitButton.textContent = "Creando usuario...";
+
+          try {
+            const credential = await createUserWithEmailAndPassword(auth, form.email.value.trim(), form.password.value);
+            await createPatientProfile(credential.user.uid, form);
+            showAuthMessage("¡Registro exitoso! Redirigiendo a tu portal...", "success");
+            setTimeout(() => location.reload(), 2000);
+          } catch (error) {
+            console.error("Registro paciente falló", error);
+            submitButton.disabled = false;
+            submitButton.textContent = "Crear mi usuario de paciente";
+            if (error.message === "linked-success") {
+              showAuthMessage("¡Cuenta vinculada exitosamente! Redirigiendo...", "success");
+              setTimeout(() => location.reload(), 2000);
+            } else if (error.message === "user-cancelled-link") {
+              showAuthMessage("Registro cancelado. Para continuar debes vincular con el paciente existente o contactar al consultorio.", "error");
+            } else if (error.code === "auth/email-already-in-use") {
+              showAuthMessage("Este correo ya está registrado. Intenta iniciar sesión.", "error");
+            } else {
+              showAuthMessage("No fue posible crear el usuario. Revisa los datos e intenta de nuevo.", "error");
+            }
+          }
+        });
+      }
+
+      function bindAuthTabs() {
+        document.querySelector("#show-login").addEventListener("click", renderLoginForm);
+        document.querySelector("#show-register").addEventListener("click", renderRegisterForm);
+      }
+
+      function initHeroCanvas() {
+        const canvas = document.querySelector("#hero-canvas");
+        if (!canvas) return;
+
+        const context = canvas.getContext("2d");
+        const parent = canvas.parentElement;
+        const particles = Array.from({ length: 34 }, (_, index) => ({
+          x: Math.random(),
+          y: Math.random(),
+          radius: 1.5 + Math.random() * 4,
+          speed: 0.0008 + Math.random() * 0.0018,
+          phase: index * 0.7
+        }));
+
+        function resize() {
+          const rect = parent.getBoundingClientRect();
+          canvas.width = Math.max(1, Math.floor(rect.width * window.devicePixelRatio));
+          canvas.height = Math.max(1, Math.floor(rect.height * window.devicePixelRatio));
+          context.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+        }
+
+        function draw(time) {
+          const width = canvas.width / window.devicePixelRatio;
+          const height = canvas.height / window.devicePixelRatio;
+          const gradient = context.createLinearGradient(0, 0, width, height);
+          gradient.addColorStop(0, "#0c1e3d");
+          gradient.addColorStop(0.45, "#1e3a5f");
+          gradient.addColorStop(1, "#0f172a");
+
+          context.clearRect(0, 0, width, height);
+          context.fillStyle = gradient;
+          context.fillRect(0, 0, width, height);
+
+          context.globalAlpha = 0.2;
+          context.fillStyle = "#3b82f6";
+          context.beginPath();
+          context.arc(width * 0.9, height * 0.05, height * 0.7, 0, Math.PI * 2);
+          context.fill();
+
+          context.globalAlpha = 0.16;
+          context.strokeStyle = "#7dd3fc";
+          context.lineWidth = 2;
+          for (let i = 0; i < 5; i += 1) {
+            context.beginPath();
+            context.arc(width * 0.12, height * 0.28, 90 + i * 32, 0, Math.PI * 1.65);
+            context.stroke();
+          }
+
+          context.globalAlpha = 0.75;
+          particles.forEach((particle) => {
+            const x = particle.x * width + Math.sin(time * particle.speed + particle.phase) * 24;
+            const y = particle.y * height + Math.cos(time * particle.speed + particle.phase) * 18;
+            context.fillStyle = particle.radius > 4 ? "#93c5fd" : "#bae6fd";
+            context.beginPath();
+            context.arc(x, y, particle.radius, 0, Math.PI * 2);
+            context.fill();
+          });
+
+          context.globalAlpha = 1;
+          requestAnimationFrame(draw);
+        }
+
+        resize();
+        window.addEventListener("resize", resize);
+        requestAnimationFrame(draw);
+      }
+
+      function renderPortal(user, patient) {
+        root.innerHTML = `
+          <div class="min-h-screen">
+            <header class="bg-slate-950 text-white">
+              <div class="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-6 py-5 lg:flex-row lg:items-center">
+                <div class="flex items-center gap-4">
+                  <img src="./assets/ecoalfa-logo.svg" alt="Logo Ecoalfa" class="h-16 w-16 rounded-xl bg-white object-contain" />
+                  <div>
+                    <h1 class="text-2xl font-bold">Portal de pacientes</h1>
+                    <p class="text-sm text-blue-200">${patient?.fullName || user.email}</p>
+                  </div>
+                </div>
+                <div class="flex gap-3">
+                  <button id="logout" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold hover:bg-blue-700">Salir</button>
+                </div>
+              </div>
+            </header>
+
+            <main class="mx-auto max-w-7xl space-y-6 p-6">
+              <section class="grid gap-4 md:grid-cols-4">
+                ${summaryCard("Documento", `${patient?.documentType || ""} ${patient?.documentNumber || ""}`)}
+                ${summaryCard("Celular", patient?.phone || "Sin celular")}
+                ${summaryCard("Correo", patient?.email || user.email)}
+                ${summaryCard("Municipio", patient?.municipality || "Sin municipio")}
+              </section>
+
+              <section class="grid gap-6 xl:grid-cols-[420px_1fr]">
+                <div class="space-y-6">
+                  <form id="appointment-form" class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+                    <h2 class="text-xl font-bold">Solicitar nueva cita</h2>
+                    <div class="mt-4 space-y-4">
+                      <div>
+                        <label class="mb-1 block text-sm font-medium">Médico</label>
+                        <select id="doctorId" class="w-full rounded-xl border border-slate-300 px-4 py-3"><option value="">Seleccione un médico</option>${doctors.map((doctor) => `<option value="${doctor.id}">${doctor.displayName || doctor.email} · ${doctor.specialty || "Medicina"}</option>`).join("")}</select>
+                      </div>
+                      ${inputField("requestedDate", "Fecha deseada", "date", true, `min="${getColombiaDateKey()}" value="${getColombiaDateKey()}"`)}
+                      <div>
+                        <label class="mb-1 block text-sm font-medium">Cupo disponible</label>
+                        <select id="slotId" required class="w-full rounded-xl border border-slate-300 px-4 py-3"><option value="">Selecciona médico y fecha</option></select>
+                      </div>
+                      <label class="block text-sm font-medium">Motivo<textarea id="reason" rows="4" required class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3"></textarea></label>
+                      <p id="portal-message" class="hidden rounded-xl px-4 py-3 text-sm"></p>
+                      <button class="w-full rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white" type="submit">Enviar solicitud</button>
+                    </div>
+                  </form>
+
+                  <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+                    <h2 class="text-xl font-bold">Mis datos</h2>
+                    <dl class="mt-4 space-y-3 text-sm" id="patient-profile"></dl>
+                  </section>
+                </div>
+
+                <div class="space-y-6">
+                  ${panel("appointments-panel", "Mis citas")}
+                  ${panel("invoices-panel", "Mis facturas y medicamentos")}
+                  ${panel("records-panel", "Mi historia clínica")}
+                </div>
+              </section>
+            </main>
+          </div>
+        `;
+
+        document.querySelector("#logout").addEventListener("click", signOut.bind(null, auth));
+        document.querySelector("#appointment-form").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          await requestAppointment(user, patient, event.currentTarget);
+        });
+        document.querySelector("#doctorId").addEventListener("change", loadAvailableSlotsForPortal);
+        document.querySelector("#requestedDate").addEventListener("change", loadAvailableSlotsForPortal);
+        renderPatientProfile(patient);
+      }
+
+      async function loadPortalData(user, patient) {
+        debugPortal("Iniciando carga de datos del portal", { uid: user.uid, patientId: patient.id });
+
+        await loadPanelData("appointments", "#appointments-panel-content", () => getMyAppointments(user), renderAppointments);
+        await loadPanelData("invoices", "#invoices-panel-content", () => getMyInvoices(user), renderInvoices);
+        await loadPanelData("clinicalRecords", "#records-panel-content", () => getMyClinicalRecords(patient), renderRecords);
+      }
+
+      async function loadPanelData(name, selector, loader, renderer) {
+        const panel = document.querySelector(selector);
+        try {
+          debugPortal(`Cargando sección ${name}`);
+          const items = await loader();
+          debugPortal(`Sección ${name} cargada`, { total: items.length });
+          if (panel) {
+            panel.innerHTML = renderer(items);
+          }
+        } catch (error) {
+          debugPortal(`Error cargando sección ${name}`, error);
+          if (panel) {
+            panel.innerHTML = renderPanelError(name, error);
+          }
+        }
+      }
+
+      function renderPanelError(name, error) {
+        return `
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800">
+            <strong>No fue posible cargar esta sección.</strong>
+            <p class="mt-1">Sección: ${name}</p>
+            <p class="mt-1">Código: ${error.code || "sin-código"}</p>
+            <p class="mt-1">Detalle: ${error.message || "Sin detalle"}</p>
+          </div>
+        `;
+      }
+
+      async function findPatientByDocument(documentNumber) {
+        debugPortal("Consultando paciente por documento", { documentNumber: documentNumber.trim() });
+        const q = query(collection(db, "patients"), where("documentNumber", "==", documentNumber.trim()), limit(1));
+        const snapshot = await getDocs(q);
+        debugPortal("Resultado paciente por documento", { empty: snapshot.empty, size: snapshot.size });
+        if (snapshot.empty) return null;
+        const doc = snapshot.docs[0];
+        return { id: doc.id, ...doc.data() };
+      }
+
+      async function createPatientProfile(uid, form) {
+        const documentNumber = form.documentNumber.value.trim();
+        const fullName = [form.firstName.value, form.middleName.value, form.firstLastName.value, form.secondLastName.value].filter(Boolean).join(" ");
+        const email = (form.email?.value || pendingAuthUser?.email || auth.currentUser?.email || "").trim().toLowerCase();
+        
+        const existingPatient = await findPatientByDocument(documentNumber);
+        
+        if (existingPatient && existingPatient.id !== uid) {
+          const confirmLink = confirm(
+            `Ya existe un paciente con documento ${documentNumber} en nuestro sistema:\n` +
+            `Nombre: ${existingPatient.fullName}\n\n` +
+            `¿Deseas vincular tu cuenta de portal con este registro existente?\n\n` +
+            `Al vincular:\n` +
+            `- Podrás ver tu historial clínico previo\n` +
+            `- Tus citas y facturas quedarán centralizadas\n` +
+            `- El registro del portal se fusionará con el principal`
+          );
+          
+          if (!confirmLink) {
+            throw new Error("user-cancelled-link");
+          }
+          
+          await setDoc(doc(db, "patients", existingPatient.id), {
+            authUid: uid,
+            email,
+            phone: form.phone.value.trim(),
+            eps: form.eps?.value.trim() || "",
+            bloodType: form.bloodType?.value.trim() || "",
+            source: "linked",
+            linkedAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          
+          await setDoc(doc(db, "patients", uid), {
+            mergedInto: existingPatient.id,
+            mergedAt: serverTimestamp()
+          });
+          
+          throw new Error("linked-success");
+        }
+        
+        await setDoc(doc(db, "patients", uid), {
+          authUid: uid,
+          documentType: form.documentType.value,
+          documentNumber,
+          firstName: form.firstName.value.trim(),
+          middleName: form.middleName.value.trim(),
+          firstLastName: form.firstLastName.value.trim(),
+          secondLastName: form.secondLastName.value.trim(),
+          fullName,
+          email,
+          phone: form.phone.value.trim(),
+          address: form.address.value.trim(),
+          neighborhood: form.neighborhood.value.trim(),
+          municipality: form.municipality.value.trim(),
+          gender: form.gender.value,
+          customGender: form.customGender.value.trim(),
+          eps: form.eps?.value.trim() || "",
+          bloodType: form.bloodType?.value.trim() || "",
+          source: "patient_portal",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      }
+
+      async function getPatientByAuthUser(user, attempt = 1) {
+        debugPortal("Leyendo paciente directo por UID", { uid: user.uid, attempt });
+        const patientSnap = await getDoc(doc(db, "patients", user.uid));
+        if (patientSnap.exists()) {
+          const data = patientSnap.data();
+          
+          if (data.mergedInto) {
+            const mainPatientSnap = await getDoc(doc(db, "patients", data.mergedInto));
+            if (mainPatientSnap.exists()) {
+              const mainData = mainPatientSnap.data();
+              if (mainData.authUid === user.uid) {
+                console.log("Perfil vinculado encontrado:", mainPatientSnap.id);
+                return { id: mainPatientSnap.id, ...mainData };
+              }
+            }
+            console.log("Documento shadow sin referencia válida");
+            throw new Error("patient-profile-not-found");
+          }
+          
+          if (data.authUid === user.uid) {
+            console.log("Perfil encontrado directo:", patientSnap.id);
+            return { id: patientSnap.id, ...data };
+          }
+        }
+        
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        debugPortal("Consultando paciente por authUid", { uid: user.uid, attempt });
+        const q = query(collection(db, "patients"), where("authUid", "==", user.uid), limit(1));
+        const snapshot = await getDocs(q);
+        debugPortal("Resultado consulta por authUid", { empty: snapshot.empty, size: snapshot.size });
+        if (!snapshot.empty) {
+          const docSnap = snapshot.docs[0];
+          const data = docSnap.data();
+          if (data.authUid === user.uid) {
+            console.log("Perfil encontrado via query:", docSnap.id);
+            return { id: docSnap.id, ...data };
+          }
+        }
+
+        if (user.email) {
+          debugPortal("Consultando paciente por email para recuperar vínculo", { email: user.email });
+          const emailQuery = query(collection(db, "patients"), where("email", "==", user.email.trim().toLowerCase()), limit(1));
+          const emailSnapshot = await getDocs(emailQuery);
+          debugPortal("Resultado consulta por email", { empty: emailSnapshot.empty, size: emailSnapshot.size });
+          if (!emailSnapshot.empty) {
+            const docSnap = emailSnapshot.docs[0];
+            const data = docSnap.data();
+            if (!data.authUid || data.authUid === user.uid) {
+              await setDoc(doc(db, "patients", docSnap.id), {
+                authUid: user.uid,
+                linkedAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+              }, { merge: true });
+              debugPortal("Paciente vinculado automáticamente por email", { patientId: docSnap.id });
+              return { id: docSnap.id, ...data, authUid: user.uid };
+            }
+          }
+        }
+        
+        if (attempt < 3) {
+          console.log(`Intento ${attempt}: perfil no encontrado, reintentando en ${attempt * 1000}ms...`);
+          await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+          return getPatientByAuthUser(user, attempt + 1);
+        }
+        
+        throw new Error("patient-profile-not-found");
+      }
+
+      async function getDoctors() {
+        debugPortal("Consulta Firestore users role medico");
+        const snapshot = await getDocs(query(collection(db, "users"), where("role", "==", "medico"), where("active", "==", true), limit(50)));
+        return snapshot.docs
+          .map((doctor) => ({ id: doctor.id, ...doctor.data() }))
+          .sort((a, b) => String(a.displayName || a.email || "").localeCompare(String(b.displayName || b.email || "")));
+      }
+
+      async function safeGetDoctors() {
+        try {
+          return await getDoctors();
+        } catch (error) {
+          debugPortal("No se pudieron cargar médicos; se continuará sin preferencia", error);
+          return [];
+        }
+      }
+
+      async function requestAppointment(user, patient, form) {
+        const selectedDoctor = doctors.find((doctor) => doctor.id === form.doctorId.value);
+        const selectedSlot = await getSlotById(form.slotId.value);
+        try {
+          if (!selectedSlot) {
+            showPortalMessage("Selecciona un cupo disponible.", "error");
+            return;
+          }
+          debugPortal("Reservando cupo de cita", { uid: user.uid, patientId: patient.id, slotId: form.slotId.value });
+          await reservePortalSlot(form.slotId.value, {
+            patientId: patient.id,
+            authUid: user.uid,
+            documentType: patient.documentType,
+            documentNumber: patient.documentNumber,
+            patientName: patient.fullName,
+            fullName: patient.fullName,
+            email: patient.email,
+            phone: patient.phone,
+            doctorId: form.doctorId.value,
+            doctorName: selectedDoctor?.displayName || selectedDoctor?.email || "Sin médico",
+            dateKey: selectedSlot.dateKey,
+            time: selectedSlot.time,
+            reason: form.reason.value.trim(),
+            status: "Programada",
+            source: "patient_portal",
+          });
+          form.reset();
+          document.querySelector("#slotId").innerHTML = `<option value="">Selecciona médico y fecha</option>`;
+          await loadPanelData("appointments", "#appointments-panel-content", () => getMyAppointments(user), renderAppointments);
+          showSuccessModal("¡Cita reservada correctamente!");
+        } catch (error) {
+          console.error("No se pudo solicitar cita", error);
+          showPortalMessage(error.message === "slot-already-booked" ? "Ese cupo acaba de ser tomado. Selecciona otro." : "No fue posible solicitar la cita.", "error");
+        }
+      }
+
+      async function loadAvailableSlotsForPortal() {
+        const doctorId = document.querySelector("#doctorId").value;
+        const requestedDate = document.querySelector("#requestedDate").value;
+        const slotSelect = document.querySelector("#slotId");
+        slotSelect.innerHTML = `<option value="">Cargando cupos...</option>`;
+
+        if (!doctorId || !requestedDate) {
+          slotSelect.innerHTML = `<option value="">Selecciona médico y fecha</option>`;
+          return;
+        }
+
+        if (requestedDate < getColombiaDateKey()) {
+          slotSelect.innerHTML = `<option value="">Selecciona una fecha desde hoy Colombia</option>`;
+          return;
+        }
+
+        try {
+          const snapshot = await getDocs(query(
+            collection(db, "appointmentSlots"),
+            where("doctorId", "==", doctorId),
+            where("dateKey", "==", requestedDate),
+            where("status", "==", "available"),
+            limit(80)
+          ));
+          const slots = snapshot.docs
+            .map((slotDoc) => ({ id: slotDoc.id, ...slotDoc.data() }))
+            .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+          slotSelect.innerHTML = slots.length
+            ? `<option value="">Selecciona un cupo</option>${slots.map((slot) => `<option value="${slot.id}">${slot.time}</option>`).join("")}`
+            : `<option value="">No hay cupos disponibles</option>`;
+        } catch (error) {
+          console.error("No se pudieron cargar cupos", error);
+          slotSelect.innerHTML = `<option value="">No se pudieron cargar cupos</option>`;
+        }
+      }
+
+      async function getSlotById(slotId) {
+        if (!slotId) return null;
+        const slotSnap = await getDoc(doc(db, "appointmentSlots", slotId));
+        return slotSnap.exists() ? { id: slotSnap.id, ...slotSnap.data() } : null;
+      }
+
+      async function reservePortalSlot(slotId, appointment) {
+        return runTransaction(db, async (transaction) => {
+          const slotRef = doc(db, "appointmentSlots", slotId);
+          const slotSnap = await transaction.get(slotRef);
+          if (!slotSnap.exists()) throw new Error("slot-not-found");
+          const slot = slotSnap.data();
+          if (slot.status !== "available") throw new Error("slot-already-booked");
+
+          const appointmentRef = doc(collection(db, "appointments"));
+          transaction.set(appointmentRef, {
+            ...appointment,
+            doctorId: slot.doctorId,
+            doctorName: slot.doctorName,
+            dateKey: slot.dateKey,
+            time: slot.time,
+            slotId,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          transaction.update(slotRef, {
+            status: "booked",
+            appointmentId: appointmentRef.id,
+            patientId: appointment.patientId,
+            patientName: appointment.fullName,
+            authUid: appointment.authUid,
+            updatedAt: serverTimestamp()
+          });
+        });
+      }
+
+      async function getMyAppointments(user) {
+        debugPortal("Consulta Firestore appointments por authUid", { uid: user.uid });
+        const snapshot = await getDocs(query(collection(db, "appointments"), where("authUid", "==", user.uid), limit(20)));
+        return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+      }
+
+      async function getMyInvoices(user) {
+        debugPortal("Consulta Firestore invoices por authUid", { uid: user.uid });
+        const snapshot = await getDocs(query(collection(db, "invoices"), where("authUid", "==", user.uid), limit(20)));
+        return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+      }
+
+      async function getMyClinicalRecords(patient) {
+        debugPortal("Consulta Firestore historia clínica", { patientId: patient.id });
+        const snapshot = await getDocs(query(collection(db, "patients", patient.id, "clinicalRecords"), orderBy("createdAt", "desc"), limit(20)));
+        return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+      }
+
+      function renderLoading() {
+        root.innerHTML = `<main class="grid min-h-screen place-items-center"><div class="rounded-3xl bg-white p-8 shadow-sm">Cargando portal del paciente...</div></main>`;
+      }
+
+      function inputField(id, label, type, required, attributes = "") {
+        return `<label class="block text-sm font-medium">${label}<input id="${id}" type="${type}" ${required ? "required" : ""} ${attributes} class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3" /></label>`;
+      }
+
+      function selectField(id, label, options) {
+        return `<label class="block text-sm font-medium">${label}<select id="${id}" class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3">${options.map((option) => `<option>${option}</option>`).join("")}</select></label>`;
+      }
+
+      function summaryCard(label, value) {
+        return `<article class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p class="text-xs uppercase text-slate-400">${label}</p><strong class="mt-1 block text-slate-900">${value || "Sin dato"}</strong></article>`;
+      }
+
+      function panel(id, title) {
+        return `<section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200"><h2 class="text-xl font-bold">${title}</h2><div id="${id}-content" class="mt-4 space-y-3 text-sm text-slate-700">Cargando...</div></section>`;
+      }
+
+      function renderPatientProfile(patient) {
+        document.querySelector("#patient-profile").innerHTML = [
+          ["Nombre", patient.fullName],
+          ["Documento", `${patient.documentType || ""} ${patient.documentNumber || ""}`],
+          ["Correo", patient.email],
+          ["Celular", patient.phone],
+          ["Dirección", patient.address],
+          ["Barrio", patient.neighborhood],
+          ["Municipio", patient.municipality],
+          ["Género", patient.gender === "Otro" ? patient.customGender : patient.gender],
+          ["EPS", patient.eps],
+          ["Grupo sanguíneo", patient.bloodType]
+        ].map(([label, value]) => `<div class="flex justify-between gap-4 border-b border-slate-100 pb-2"><dt class="text-slate-500">${label}</dt><dd class="font-medium text-slate-900">${value || "Sin dato"}</dd></div>`).join("");
+      }
+
+      function renderAppointments(items) {
+        if (!items.length) return `<div class="rounded-xl border border-dashed border-slate-300 p-4 text-slate-500">Aún no tienes citas confirmadas.</div>`;
+        return items.map((item) => `<article class="rounded-xl border border-slate-200 p-4"><strong>${item.dateKey || item.requestedDate || "Sin fecha"} · ${item.time || item.requestedTime || ""}</strong><p>${item.doctorName || "Sin médico"} · ${item.status || "Programada"}</p><p class="text-slate-500">${item.reason || ""}</p></article>`).join("");
+      }
+
+      function renderInvoices(items) {
+        if (!items.length) return `<div class="rounded-xl border border-dashed border-slate-300 p-4 text-slate-500">Aún no tienes facturas registradas.</div>`;
+        return items.map((invoice) => `<article class="rounded-xl border border-slate-200 p-4"><strong>Factura ${invoice.number}</strong><p>Total: $${Number(invoice.total || 0).toLocaleString("es-CO")} · ${invoice.paymentType || ""}</p><ul class="mt-2 list-disc pl-5">${(invoice.items || []).map((item) => `<li>${item.name} x ${item.quantity}</li>`).join("")}</ul></article>`).join("");
+      }
+
+      function renderRecords(items) {
+        if (!items.length) return `<div class="rounded-xl border border-dashed border-slate-300 p-4 text-slate-500">Aún no tienes historia clínica registrada.</div>`;
+        const html = items.map((record, index) => `
+          <article class="rounded-xl border border-slate-200 p-4">
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+              <div>
+                <strong class="block text-base text-slate-900">${record.diagnosis || "Consulta médica"}</strong>
+                <p class="mt-1 text-xs text-slate-500">${record.consultationDate || formatRecordDate(record.createdAt)} · ${record.doctorName || "Profesional no especificado"} ${record.cie10 ? `· CIE-10 ${record.cie10}` : ""}</p>
+              </div>
+              <button data-record-pdf="${index}" type="button" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Descargar PDF</button>
+            </div>
+            <div class="mt-4 grid gap-3 text-sm lg:grid-cols-2">
+              ${recordField("Motivo de consulta", record.reason)}
+              ${recordField("Enfermedad actual", record.currentIllness)}
+              ${recordField("Antecedentes relevantes", record.personalHistory)}
+              ${recordField("Examen físico", record.physicalExam)}
+              ${recordField("Signos vitales", [
+                record.bloodPressure ? `TA: ${record.bloodPressure}` : "",
+                record.heartRate ? `FC: ${record.heartRate}` : "",
+                record.temperature ? `Temp: ${record.temperature}` : "",
+                record.weight ? `Peso: ${record.weight}` : ""
+              ].filter(Boolean).join(" · "))}
+              ${recordField("Diagnóstico", record.diagnosis)}
+              ${recordField("Plan de manejo", record.treatmentPlan)}
+              ${recordField("Prescripción / fórmula", record.prescription)}
+              ${recordField("Recomendaciones", record.recommendations)}
+              ${recordField("Próximo control", record.nextControl)}
+            </div>
+          </article>
+        `).join("");
+
+        setTimeout(() => bindRecordPdfButtons(items), 0);
+        return html;
+      }
+
+      function recordField(label, value) {
+        return `
+          <div class="rounded-xl bg-slate-50 p-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">${label}</p>
+            <p class="mt-1 whitespace-pre-wrap text-slate-700">${value || "Sin dato registrado"}</p>
+          </div>
+        `;
+      }
+
+      function bindRecordPdfButtons(records) {
+        document.querySelectorAll("[data-record-pdf]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const record = records[Number(button.dataset.recordPdf)];
+            printClinicalRecord(record);
+          });
+        });
+      }
+
+      function printClinicalRecord(record) {
+        const printWindow = window.open("", "_blank", "width=900,height=700");
+        if (!printWindow) {
+          alert("El navegador bloqueó la ventana emergente. Permite pop-ups para descargar el PDF.");
+          return;
+        }
+
+        printWindow.document.write(`
+          <!doctype html>
+          <html lang="es">
+            <head>
+              <meta charset="utf-8" />
+              <title>Historia clínica - ${currentPatient?.fullName || "Paciente"}</title>
+              <style>
+                body { font-family: Arial, sans-serif; color: #0f172a; margin: 32px; line-height: 1.45; }
+                header { border-bottom: 2px solid #0f766e; margin-bottom: 24px; padding-bottom: 16px; }
+                h1 { margin: 0; color: #0f766e; }
+                h2 { margin-top: 24px; color: #334155; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; }
+                .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+                .box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #f8fafc; }
+                .label { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: bold; }
+                .value { margin-top: 4px; white-space: pre-wrap; }
+                @media print { button { display: none; } body { margin: 18mm; } }
+              </style>
+            </head>
+            <body>
+              <header>
+                <h1>Ecoalfa - Historia clínica</h1>
+                <p><strong>Paciente:</strong> ${currentPatient?.fullName || "Sin nombre"}</p>
+                <p><strong>Documento:</strong> ${currentPatient?.documentType || ""} ${currentPatient?.documentNumber || ""}</p>
+                <p><strong>EPS:</strong> ${currentPatient?.eps || "Sin dato"} · <strong>Grupo sanguíneo:</strong> ${currentPatient?.bloodType || "Sin dato"}</p>
+              </header>
+              <h2>Consulta</h2>
+              <div class="grid">
+                ${pdfField("Fecha", record.consultationDate || formatRecordDate(record.createdAt))}
+                ${pdfField("Médico", record.doctorName)}
+                ${pdfField("CIE-10", record.cie10)}
+                ${pdfField("Próximo control", record.nextControl)}
+              </div>
+              <h2>Detalle clínico</h2>
+              <div class="grid">
+                ${pdfField("Motivo de consulta", record.reason)}
+                ${pdfField("Enfermedad actual", record.currentIllness)}
+                ${pdfField("Antecedentes relevantes", record.personalHistory)}
+                ${pdfField("Examen físico", record.physicalExam)}
+                ${pdfField("Signos vitales", [
+                  record.bloodPressure ? `TA: ${record.bloodPressure}` : "",
+                  record.heartRate ? `FC: ${record.heartRate}` : "",
+                  record.temperature ? `Temp: ${record.temperature}` : "",
+                  record.weight ? `Peso: ${record.weight}` : ""
+                ].filter(Boolean).join(" · "))}
+                ${pdfField("Diagnóstico", record.diagnosis)}
+                ${pdfField("Plan de manejo", record.treatmentPlan)}
+                ${pdfField("Prescripción / fórmula", record.prescription)}
+                ${pdfField("Recomendaciones", record.recommendations)}
+              </div>
+              <script>
+                window.onload = () => {
+                  window.print();
+                };
+              <\/script>
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+      }
+
+      function pdfField(label, value) {
+        return `<div class="box"><div class="label">${label}</div><div class="value">${value || "Sin dato registrado"}</div></div>`;
+      }
+
+      function formatRecordDate(timestamp) {
+        if (!timestamp?.toDate) {
+          return "Fecha no disponible";
+        }
+        return new Intl.DateTimeFormat("es-CO", {
+          timeZone: COLOMBIA_TIME_ZONE,
+          dateStyle: "medium",
+          timeStyle: "short"
+        }).format(timestamp.toDate());
+      }
+
+      function getColombiaDateKey(date = new Date()) {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: COLOMBIA_TIME_ZONE,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(date).reduce((acc, part) => {
+          acc[part.type] = part.value;
+          return acc;
+        }, {});
+
+        return `${parts.year}-${parts.month}-${parts.day}`;
+      }
+
+      function showAuthMessage(text, type) {
+        const box = document.querySelector("#auth-message");
+        box.className = `rounded-xl px-4 py-3 text-sm ${type === "success" ? "bg-blue-50 text-blue-700" : "bg-red-50 text-red-700"}`;
+        box.textContent = text;
+      }
+
+      function showPortalMessage(text, type) {
+        const box = document.querySelector("#portal-message");
+        box.className = `rounded-xl px-4 py-3 text-sm ${type === "success" ? "bg-blue-50 text-blue-700" : "bg-red-50 text-red-700"}`;
+        box.textContent = text;
+      }
+
+      function showSuccessModal(message) {
+        const modal = document.createElement("div");
+        modal.className = "fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm";
+        modal.innerHTML = `
+          <div class="w-full max-w-sm rounded-3xl bg-white p-8 shadow-2xl text-center">
+            <div class="mb-6 flex justify-center">
+              <div class="h-20 w-20 rounded-full bg-emerald-100 flex items-center justify-center">
+                <svg class="h-12 w-12 text-emerald-600 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 mb-2">¡Listo!</h3>
+            <p class="text-slate-600 mb-6">${message}</p>
+            <button class="w-full rounded-xl bg-emerald-700 px-6 py-3 font-semibold text-white transition hover:bg-emerald-800" onclick="this.closest('.fixed').remove()">
+              Aceptar
+            </button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        setTimeout(() => {
+          modal.querySelector("button")?.focus();
+        }, 100);
+      }
+    </script>
+  </body>
+</html>
