@@ -540,6 +540,59 @@
         font-size: 1.5rem;
       }
 
+      .store-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 32px;
+        flex-wrap: wrap;
+      }
+
+      .pagination-pages {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .pagination-btn,
+      .pagination-arrow {
+        min-width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: white;
+        color: var(--text);
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        padding: 0 12px;
+      }
+
+      .pagination-btn:hover,
+      .pagination-arrow:not(.disabled):hover {
+        background: var(--eco-green-light);
+        border-color: var(--eco-green);
+        color: var(--eco-green);
+      }
+
+      .pagination-btn.active {
+        background: var(--eco-green);
+        border-color: var(--eco-green);
+        color: white;
+      }
+
+      .pagination-arrow.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
       .product-modal-actions {
         display: flex;
         align-items: center;
@@ -729,6 +782,7 @@
         <div class="store-grid" id="store-grid">
           <div class="gallery-empty">Cargando productos...</div>
         </div>
+        <div class="store-pagination" id="store-pagination"></div>
       </div>
     </section>
 
@@ -805,6 +859,7 @@
 
       let config = { ...DEFAULT_CONFIG };
       let currentStoreItems = [];
+      let storePagination = { page: 1, perPage: 12, active: false };
 
       async function loadConfig() {
         try {
@@ -901,22 +956,73 @@
         }
 
         const number = config.whatsappNumber || DEFAULT_CONFIG.whatsappNumber;
+        storePagination.page = 1;
+        storePagination.active = items.length > storePagination.perPage;
         renderStoreItems(items, number);
         bindSearch(items, number);
       }
 
       function renderStoreItems(items, number) {
         const grid = document.getElementById("store-grid");
+        const paginationEl = document.getElementById("store-pagination");
         if (!grid) return;
 
         if (items.length === 0) {
           grid.innerHTML = `<div class="gallery-empty">No encontramos productos con ese nombre.</div>`;
+          if (paginationEl) paginationEl.innerHTML = "";
           return;
         }
 
-        grid.innerHTML = items.map((item, index) => renderProductCard(item, index, number, index)).join("");
+        const isFullStore = items.length === currentStoreItems.length && currentStoreItems.length > 0;
+        let displayItems = items;
+        storePagination.active = isFullStore && items.length > storePagination.perPage;
+
+        if (storePagination.active) {
+          const start = (storePagination.page - 1) * storePagination.perPage;
+          displayItems = items.slice(start, start + storePagination.perPage);
+        }
+
+        grid.innerHTML = displayItems.map((item, index) => renderProductCard(item, index, number, item.__originalIndex !== undefined ? item.__originalIndex : index)).join("");
+
+        if (storePagination.active) {
+          renderPagination(items.length, storePagination.page, storePagination.perPage, number);
+        } else if (paginationEl) {
+          paginationEl.innerHTML = "";
+        }
 
         initStoreModal(number);
+      }
+
+      function renderPagination(totalItems, currentPage, perPage, number) {
+        const paginationEl = document.getElementById("store-pagination");
+        if (!paginationEl) return;
+        const totalPages = Math.ceil(totalItems / perPage);
+        if (totalPages <= 1) {
+          paginationEl.innerHTML = "";
+          return;
+        }
+
+        const pages = [];
+        for (let i = 1; i <= totalPages; i++) {
+          pages.push(`<button type="button" class="pagination-btn ${i === currentPage ? "active" : ""}" data-page="${i}" aria-label="Página ${i}">${i}</button>`);
+        }
+
+        paginationEl.innerHTML = `
+          <button type="button" class="pagination-arrow ${currentPage === 1 ? "disabled" : ""}" data-page="${currentPage - 1}" aria-label="Página anterior">‹</button>
+          <div class="pagination-pages">${pages.join("")}</div>
+          <button type="button" class="pagination-arrow ${currentPage === totalPages ? "disabled" : ""}" data-page="${currentPage + 1}" aria-label="Página siguiente">›</button>
+        `;
+
+        paginationEl.querySelectorAll("button[data-page]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const page = Number(btn.dataset.page);
+            if (page < 1 || page > totalPages) return;
+            storePagination.page = page;
+            renderStoreItems(currentStoreItems, number);
+            const grid = document.getElementById("store-grid");
+            if (grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
       }
 
       function renderProductCard(item, displayIndex, number, originalIndex) {
@@ -974,20 +1080,26 @@
         input.addEventListener("input", () => {
           const query = normalizeText(input.value);
           if (!query) {
+            storePagination.page = 1;
+            storePagination.active = true;
             renderStoreItems(allItems, number);
             return;
           }
           const filtered = allItems
-            .map((item, index) => ({ item, index }))
+            .map((item, index) => ({ item, index, __originalIndex: index }))
             .filter(({ item }) =>
               normalizeText(item.name).includes(query) ||
               normalizeText(item.description).includes(query)
             );
           if (filtered.length === 0) {
             grid.innerHTML = `<div class="gallery-empty">No encontramos productos con ese nombre.</div>`;
+            const paginationEl = document.getElementById("store-pagination");
+            if (paginationEl) paginationEl.innerHTML = "";
             return;
           }
-          grid.innerHTML = filtered.map(({ item, index }) => renderProductCard(item, index, number, index)).join("");
+          grid.innerHTML = filtered.map(({ item, index, __originalIndex }) => renderProductCard(item, index, number, __originalIndex)).join("");
+          const paginationEl = document.getElementById("store-pagination");
+          if (paginationEl) paginationEl.innerHTML = "";
           initStoreModal(number);
         });
       }
