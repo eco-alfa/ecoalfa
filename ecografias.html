@@ -864,6 +864,11 @@
     .eco-panel {
       padding: 0;
       overflow: hidden;
+      max-height: 4000px;
+      transition: max-height 0.45s ease;
+    }
+    .eco-panel.open {
+      max-height: 4000px;
     }
     .panel-head {
       width: 100%;
@@ -976,7 +981,7 @@
   <main class="cards">
 
     <!-- 1. ECOGRAFÍA ABDOMINAL TOTAL -->
-    <article class="card featured" id="eco-abdominal" data-eco="abdominal">
+    <article class="eco-panel featured" id="eco-abdominal" data-eco="abdominal">
       <button class="panel-head" type="button" data-toggle="abdominal">
         <span class="ph-text">
           <strong>Ecografía Abdominal Total</strong>
@@ -1032,7 +1037,7 @@
     </article>
 
     <!-- 2. ECOGRAFÍA DE PRÓSTATA -->
-    <article class="card" id="eco-prostata" data-eco="prostata">
+    <article class="eco-panel" id="eco-prostata" data-eco="prostata">
       <button class="panel-head" type="button" data-toggle="prostata">
         <span class="ph-text">
           <strong>Ecografía de Próstata</strong>
@@ -1095,7 +1100,7 @@
     </article>
 
     <!-- 3. ECOGRAFÍA TRANSVAGINAL -->
-    <article class="card" id="eco-transvaginal" data-eco="transvaginal">
+    <article class="eco-panel" id="eco-transvaginal" data-eco="transvaginal">
       <button class="panel-head" type="button" data-toggle="transvaginal">
         <span class="ph-text">
           <strong>Ecografía Transvaginal</strong>
@@ -1223,6 +1228,7 @@
     import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
     import { getDatabase, ref as dbRef, get, child } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
+  document.addEventListener("DOMContentLoaded", () => {
     const firebaseConfig = {
       apiKey: "AIzaSyBs85ZtM0tUI5XYypWTze-8xfPJj3EaV5g",
       authDomain: "ecoalfa-6f9d1.firebaseapp.com",
@@ -1305,6 +1311,7 @@
     });
 
     function openEcoPanel(tipo, scroll) {
+      console.log("openEcoPanel", tipo, scroll);
       document.querySelectorAll('.eco-panel').forEach((panel) => {
         panel.classList.toggle('open', panel.id === `eco-${tipo}`);
       });
@@ -1457,6 +1464,7 @@
 
 
     loadEcoVideos().catch((e) => console.warn('Error cargando videos de ecografías:', e));
+  });
   </script>
 </body>
 </html>
