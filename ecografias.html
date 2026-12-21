@@ -808,6 +808,101 @@
       border-radius: 12px;
     }
 
+    /* Selector principal: pregunta + 3 botones */
+    .picker {
+      max-width: 720px;
+      margin: 8px auto 0;
+      padding: 0 16px;
+    }
+    .pick-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .pick-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .pick-btn:hover, .pick-btn:focus-visible {
+      border-color: var(--green);
+      box-shadow: 0 6px 20px rgba(57, 169, 29, 0.14);
+      outline: none;
+      transform: translateY(-1px);
+    }
+    .pick-btn .pk-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .pick-btn .pk-name { font-size: 1.08rem; font-weight: 800; color: #0F172A; }
+    .pick-btn .pk-desc { font-size: 0.8rem; color: var(--muted); }
+    .pick-btn .pk-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .pick-btn .pk-price { font-size: 0.95rem; font-weight: 800; color: var(--green); white-space: nowrap; }
+    .pick-btn .pk-arrow { font-size: 1.4rem; color: var(--muted); line-height: 1; transition: transform 0.2s ease; }
+    .pick-btn:hover .pk-arrow { transform: translateX(3px); color: var(--green); }
+    .pick-note {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    @media (min-width: 640px) {
+      .pick-grid { grid-template-columns: repeat(3, 1fr); }
+      .pick-btn { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .pick-btn .pk-side { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
+    }
+
+    /* Panel desplegable por ecografía */
+    .eco-panel {
+      padding: 0;
+      overflow: hidden;
+    }
+    .panel-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: none;
+      border: 0;
+      padding: 18px 20px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .panel-head .ph-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .panel-head .ph-text strong { font-size: 1.08rem; font-weight: 800; color: #0F172A; }
+    .panel-head .ph-text small { font-size: 0.8rem; color: var(--muted); }
+    .panel-head .ph-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .panel-head .ph-price { font-size: 0.92rem; font-weight: 800; color: var(--green); white-space: nowrap; }
+    .panel-head .ph-chev {
+      font-size: 1.3rem;
+      color: var(--muted);
+      line-height: 1;
+      transition: transform 0.3s ease;
+    }
+    .eco-panel.open .ph-chev { transform: rotate(180deg); }
+    .panel-body {
+      position: relative;
+      max-height: 0;
+      overflow: hidden;
+      padding: 0 20px;
+      transition: max-height 0.45s ease, padding 0.3s ease;
+    }
+    .eco-panel.open .panel-body {
+      max-height: 4000px;
+      padding: 0 20px 20px;
+    }
+    .eco-panel.open .video-wrap { margin-top: 4px; }
+    .eco-panel .popular-tag,
+    .eco-panel .scarcity-tag { top: 14px; }
+
     @media (min-width: 640px) {
       .test-grid { grid-template-columns: repeat(3, 1fr); }
       .symptoms-grid { grid-template-columns: repeat(2, 1fr); }
@@ -822,49 +917,8 @@
         <div class="brand-title"><span>ECO</span><span>ALFA</span></div>
         <div class="brand-sub">su salud es lo más importante</div>
       </a>
-      <div class="header-actions">
-        <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menú de ecografías" aria-expanded="false" aria-controls="eco-sheet">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-      </div>
     </div>
   </header>
-
-  <!-- Menú hamburguesa: selección de tipo de ecografía -->
-  <div class="sheet-backdrop" id="sheet-backdrop"></div>
-  <div class="eco-sheet" id="eco-sheet" role="dialog" aria-modal="true" aria-label="Elige tu ecografía">
-    <div class="sheet-handle"></div>
-    <h3>¿Qué ecografía necesitas?</h3>
-    <p class="sheet-sub">Cupos limitados hoy · Resultados el mismo día · Atención privada</p>
-
-    <button class="sheet-option" data-goto="abdominal">
-      <span class="opt-main">
-        <span class="opt-name">Abdomen Total</span>
-        <span class="opt-desc">Hígado, riñones, vesícula, colon y más</span>
-      </span>
-      <span class="opt-price">$160.000</span>
-    </button>
-
-    <button class="sheet-option" data-goto="transvaginal">
-      <span class="opt-main">
-        <span class="opt-name">Transvaginal</span>
-        <span class="opt-desc">Estudio ginecológico rápido y seguro</span>
-      </span>
-      <span class="opt-price">desde $130.000</span>
-    </button>
-
-    <button class="sheet-option" data-goto="prostata">
-      <span class="opt-main">
-        <span class="opt-name">Próstata</span>
-        <span class="opt-desc">Chequeo prostático sin exponerte</span>
-      </span>
-      <span class="opt-price">desde $130.000</span>
-    </button>
-
-    <button class="sheet-close" id="sheet-close">Cerrar</button>
-  </div>
 
   <section class="hero">
     <div class="rating-pill">
@@ -873,8 +927,8 @@
       <span style="color:#CBD5E1">|</span>
       <span>+10.000 pacientes atendidos</span>
     </div>
-    <h1>Detecta a tiempo y cuida tu salud con <span>Médico Internista</span></h1>
-    <p>Un examen rápido, preciso y sin costos ocultos que te brinda tranquilidad desde el primer día. Elige tu ecografía y agenda directo por WhatsApp.</p>
+    <h1>¿Qué ecografía <span>necesitas?</span></h1>
+    <p>Elige el estudio, mira cómo se realiza y agenda en segundos por WhatsApp. Resultados el mismo día y atención 100% privada.</p>
     <div class="trust-strip">
       <span class="trust-item">📍 Sede Bucaramanga</span>
       <span class="trust-item green">✔ Resultados el mismo día</span>
@@ -882,25 +936,61 @@
     </div>
   </section>
 
-  <div class="alert-banner">
-    <div class="alert-inner">
-      <h2>Escucha a tu cuerpo: no esperes a que una molestia avance</h2>
-      <p>La detección temprana hace la diferencia. Revisa los síntomas frecuentes y separa tu cita hoy con atención profesional y privada.</p>
-      <span class="urgency-tag">⏳ Agenda hoy — cupos limitados</span>
+  <!-- Selector principal de ecografía -->
+  <section class="picker" id="picker">
+    <div class="pick-grid">
+      <button class="pick-btn" type="button" data-pick="abdominal">
+        <span class="pk-text">
+          <span class="pk-name">Abdomen Total</span>
+          <span class="pk-desc">Hígado, riñones, vesícula y colon</span>
+        </span>
+        <span class="pk-side">
+          <span class="pk-price">$160.000</span>
+          <span class="pk-arrow">›</span>
+        </span>
+      </button>
+      <button class="pick-btn" type="button" data-pick="transvaginal">
+        <span class="pk-text">
+          <span class="pk-name">Transvaginal</span>
+          <span class="pk-desc">Estudio ginecológico rápido y seguro</span>
+        </span>
+        <span class="pk-side">
+          <span class="pk-price">desde $130.000</span>
+          <span class="pk-arrow">›</span>
+        </span>
+      </button>
+      <button class="pick-btn" type="button" data-pick="prostata">
+        <span class="pk-text">
+          <span class="pk-name">Próstata</span>
+          <span class="pk-desc">Chequeo prostático con privacidad</span>
+        </span>
+        <span class="pk-side">
+          <span class="pk-price">desde $130.000</span>
+          <span class="pk-arrow">›</span>
+        </span>
+      </button>
     </div>
-  </div>
+    <p class="pick-note">⏳ Cupos limitados por día · Toca una opción para ver el video y agendar</p>
+  </section>
 
   <main class="cards">
 
     <!-- 1. ECOGRAFÍA ABDOMINAL TOTAL -->
     <article class="card featured" id="eco-abdominal" data-eco="abdominal">
+      <button class="panel-head" type="button" data-toggle="abdominal">
+        <span class="ph-text">
+          <strong>Ecografía Abdominal Total</strong>
+          <small>Evaluación completa de órganos internos, colon y sistema digestivo</small>
+        </span>
+        <span class="ph-side">
+          <span class="ph-price">$160.000</span>
+          <span class="ph-chev">⌄</span>
+        </span>
+      </button>
+      <div class="panel-body">
       <div class="popular-tag">Más Solicitada</div>
       <div class="scarcity-tag">🔥 Quedan pocos cupos hoy</div>
       <div class="video-wrap" data-video="abdominal"></div>
-      <div class="card-header">
-        <h3>Ecografía Abdominal Total</h3>
-        <p class="card-desc">Evaluación completa de tus órganos internos, con enfoque en sistema digestivo y colon.</p>
-      </div>
 
       <div class="symptoms-box">
         <div class="symptoms-title">⚠️ ¿Sientes alguno de estos síntomas?</div>
@@ -938,16 +1028,24 @@
           Agendar Abdomen Total ($160.000)
         </button>
       </div>
+      </div>
     </article>
 
     <!-- 2. ECOGRAFÍA DE PRÓSTATA -->
     <article class="card" id="eco-prostata" data-eco="prostata">
+      <button class="panel-head" type="button" data-toggle="prostata">
+        <span class="ph-text">
+          <strong>Ecografía de Próstata</strong>
+          <small>Chequeo prostático rápido, seguro y con privacidad</small>
+        </span>
+        <span class="ph-side">
+          <span class="ph-price">desde $130.000</span>
+          <span class="ph-chev">⌄</span>
+        </span>
+      </button>
+      <div class="panel-body">
       <div class="scarcity-tag">🔥 Agenda antes de que se acaben los cupos</div>
       <div class="video-wrap" data-video="prostata"></div>
-      <div class="card-header">
-        <h3>Ecografía de Próstata</h3>
-        <p class="card-desc">Evaluación oportuna del tamaño y estado prostático con interpretación médica especializada.</p>
-      </div>
 
       <div class="symptoms-box">
         <div class="symptoms-title">⚠️ ¿Presentas alguna de estas señales?</div>
@@ -993,16 +1091,24 @@
           Agendar Próstata ($130.000)
         </button>
       </div>
+      </div>
     </article>
 
     <!-- 3. ECOGRAFÍA TRANSVAGINAL -->
     <article class="card" id="eco-transvaginal" data-eco="transvaginal">
+      <button class="panel-head" type="button" data-toggle="transvaginal">
+        <span class="ph-text">
+          <strong>Ecografía Transvaginal</strong>
+          <small>Estudio ginecológico detallado y sin dolor</small>
+        </span>
+        <span class="ph-side">
+          <span class="ph-price">desde $130.000</span>
+          <span class="ph-chev">⌄</span>
+        </span>
+      </button>
+      <div class="panel-body">
       <div class="scarcity-tag">🔥 Agenda antes de que se acaben los cupos</div>
       <div class="video-wrap" data-video="transvaginal"></div>
-      <div class="card-header">
-        <h3>Ecografía Transvaginal</h3>
-        <p class="card-desc">Estudio ginecológico detallado, rápido y seguro para tu total tranquilidad y cuidado femenino.</p>
-      </div>
 
       <div class="symptoms-box">
         <div class="symptoms-title">⚠️ ¿Sientes alguno de estos síntomas?</div>
@@ -1047,6 +1153,7 @@
         <button class="btn btn-outline" onclick="agendar('transvaginal', 'Agendar Transvaginal $130.000', 130000)">
           Agendar Transvaginal ($130.000)
         </button>
+      </div>
       </div>
     </article>
 
@@ -1189,49 +1296,44 @@
       window.open(url, '_blank');
     };
 
-    /* ---------- Menú hamburguesa / bottom sheet ---------- */
-    const sheet = document.getElementById('eco-sheet');
-    const backdrop = document.getElementById('sheet-backdrop');
-    const menuToggle = document.getElementById('menu-toggle');
+    /* ---------- Selector de ecografía (acordeón) ---------- */
     const stickyOpen = document.getElementById('sticky-open-menu');
+    const pickerSection = document.getElementById('picker');
 
-    function openSheet() {
-      sheet.classList.add('open');
-      backdrop.classList.add('open');
-      menuToggle.classList.add('active');
-      menuToggle.setAttribute('aria-expanded', 'true');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeSheet() {
-      sheet.classList.remove('open');
-      backdrop.classList.remove('open');
-      menuToggle.classList.remove('active');
-      menuToggle.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-    }
-    menuToggle.addEventListener('click', () => sheet.classList.contains('open') ? closeSheet() : openSheet());
-    stickyOpen.addEventListener('click', openSheet);
-    document.getElementById('sheet-close').addEventListener('click', closeSheet);
-    backdrop.addEventListener('click', closeSheet);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
-
-    document.querySelectorAll('.sheet-option').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tipo = btn.dataset.goto;
-        closeSheet();
-        irAEcografia(tipo);
-      });
+    stickyOpen.addEventListener('click', () => {
+      pickerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    function irAEcografia(tipo) {
-      const card = document.getElementById(`eco-${tipo}`);
-      if (!card) return;
-      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      card.classList.remove('flash');
-      void card.offsetWidth;
-      card.classList.add('flash');
+    function openEcoPanel(tipo, scroll) {
+      document.querySelectorAll('.eco-panel').forEach((panel) => {
+        panel.classList.toggle('open', panel.id === `eco-${tipo}`);
+      });
       trackEcoView(tipo);
+      if (scroll !== false) {
+        const card = document.getElementById(`eco-${tipo}`);
+        card.classList.remove('flash');
+        void card.offsetWidth;
+        card.classList.add('flash');
+        setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      }
     }
+
+    document.querySelectorAll('.pick-btn').forEach((btn) => {
+      btn.addEventListener('click', () => openEcoPanel(btn.dataset.pick));
+    });
+
+    document.querySelectorAll('.panel-head').forEach((head) => {
+      head.addEventListener('click', () => {
+        const tipo = head.dataset.toggle;
+        const panel = document.getElementById(`eco-${tipo}`);
+        if (panel.classList.contains('open')) {
+          panel.classList.remove('open');
+        } else {
+          openEcoPanel(tipo, false);
+          panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
 
     /* ---------- Videos por ecografía ---------- */
     function mediaElFor(item) {
@@ -1353,17 +1455,6 @@
       });
     }
 
-    /* ---------- ViewContent al hacer scroll (para Meta Pixel) ---------- */
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            trackEcoView(entry.target.dataset.eco);
-          }
-        });
-      }, { threshold: 0.35 });
-      document.querySelectorAll('.card[data-eco]').forEach((card) => observer.observe(card));
-    }
 
     loadEcoVideos().catch((e) => console.warn('Error cargando videos de ecografías:', e));
   </script>
