@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ecoalfa | Ecografías Especializadas y Consulta Médica</title>
+  <meta name="description" content="Ecografía Abdominal Total, Próstata y Transvaginal con consulta médica especializada (Médico Internista) y exámenes de seguimiento en Ecoalfa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', 'TU_PIXEL_ID_AQUI'); // <--- REEMPLAZA AQUÍ TU PIXEL ID
+    fbq('track', 'PageView');
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=TU_PIXEL_ID_AQUI&ev=PageView&noscript=1"/>
+  </noscript>
+  <!-- End Meta Pixel Code -->
+
+  <style>
+    :root {
+      --blue: #0088D1;
+      --blue-dark: #006CA6;
+      --green: #39A91D;
+      --green-dark: #2D8816;
+      --bg: #F6F9FC;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+    }
+    .brand-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .brand-title span:first-child { color: var(--blue); }
+    .brand-title span:last-child { color: var(--green); }
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--green);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .hero {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 20px 24px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #E0F2FE;
+      color: var(--blue-dark);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      color: #0F172A;
+    }
+    .hero h1 span { color: var(--blue); }
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0, 136, 209, 0.08);
+    }
+    .card.featured {
+      border: 2px solid var(--blue);
+      position: relative;
+    }
+    .popular-tag {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin-bottom: 6px;
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .price-box {
+      background: #F8FAFC;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .price-row:last-child { margin-bottom: 0; }
+    .price-label {
+      font-size: 0.85rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .price-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--blue);
+    }
+    .price-value.green { color: var(--green); }
+
+    .organs-box {
+      background: #F0F9FF;
+      border-left: 3px solid var(--blue);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #0C4A6E;
+      margin-bottom: 16px;
+    }
+
+    .features {
+      list-style: none;
+      margin-bottom: 24px;
+      flex-grow: 1;
+    }
+    .features li {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .features li span.check {
+      color: var(--green);
+      font-weight: bold;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .btn-green {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--blue);
+      border: 1.5px solid var(--blue);
+    }
+    .btn-outline:hover { background: #F0F9FF; }
+
+    footer {
+      max-width: 900px;
+      margin: 40px auto 0;
+      padding: 0 20px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="brand">
+      <div class="brand-title"><span>ECO</span><span>ALFA</span></div>
+      <div class="brand-sub">su salud es lo más importante</div>
+    </a>
+  </header>
+
+  <section class="hero">
+    <div class="badge">📍 Bucaramanga • Resultados el mismo día</div>
+    <h1>Ecografías Especializadas con <span>Médico Internista</span></h1>
+    <p>Conoce exactamente qué incluye tu estudio y su valor antes de agendar. Atención rápida, equipos de alta resolución y seguimiento médico profesional.</p>
+  </section>
+
+  <main class="grid">
+
+    <!-- 1. ECOGRAFÍA ABDOMINAL TOTAL -->
+    <article class="card featured">
+      <div class="popular-tag">Más Solicitada</div>
+      <h2>Ecografía Abdominal Total</h2>
+      <p class="card-desc">Evaluación completa de órganos internos, incluyendo valoración orientada al colon y sistema digestivo.</p>
+
+      <div class="organs-box">
+        <strong>Órganos evaluados:</strong> Hígado, vesícula biliar, páncreas, riñones, bazo, vejiga, aorta abdominal y <strong>valoración de asas intestinales / colon</strong>.
+      </div>
+
+      <div class="price-box">
+        <div class="price-row">
+          <span class="price-label">Paquete Completo + 5 Exámenes</span>
+          <span class="price-value green">$160.000</span>
+        </div>
+      </div>
+
+      <ul class="features">
+        <li><span class="check">✔</span> <strong>Consulta médica especializada</strong> (Médico Internista)</li>
+        <li><span class="check">✅</span> Prueba rápida de uroanálisis</li>
+        <li><span class="check">✅</span> Test rápido de Helicobacter pylori</li>
+        <li><span class="check">✅</span> Glucometría (azúcar en sangre)</li>
+        <li><span class="check">✅</span> Oximetría y Presión arterial</li>
+      </ul>
+
+      <div class="btn-group">
+        <button class="btn btn-green" onclick="agendar('abdominal', 'Paquete Completo $160.000', 160000)">
+          Agendar Abdominal ($160.000)
+        </button>
+      </div>
+    </article>
+
+    <!-- 2. ECOGRAFÍA DE PRÓSTATA -->
+    <article class="card">
+      <h2>Ecografía de Próstata</h2>
+      <p class="card-desc">Detección oportuna y evaluación precisa del tamaño y estado prostático con interpretación médica.</p>
+
+      <div class="price-box">
+        <div class="price-row">
+          <span class="price-label">Ecografía + Consulta Internista</span>
+          <span class="price-value">$130.000</span>
+        </div>
+        <div class="price-row">
+          <span class="price-label">Con 5 Exámenes de seguimiento</span>
+          <span class="price-value green">$160.000</span>
+        </div>
+      </div>
+
+      <ul class="features">
+        <li><span class="check">✔</span> <strong>Consulta médica especializada</strong> (Médico Internista)</li>
+        <li><span class="check">✔</span> Entrega de resultados el mismo día</li>
+        <li><span class="check">✅</span> <em>Opción $160.000 incluye:</em> Uroanálisis, Helicobacter pylori, Glucometría, Oximetría y Presión arterial</li>
+      </ul>
+
+      <div class="btn-group">
+        <button class="btn btn-green" onclick="agendar('prostata', 'Paquete Completo + 5 Exámenes $160.000', 160000)">
+          Agendar con 5 Exámenes ($160.000)
+        </button>
+        <button class="btn btn-outline" onclick="agendar('prostata', 'Ecografía + Consulta $130.000', 130000)">
+          Solo Ecografía + Consulta ($130.000)
+        </button>
+      </div>
+    </article>
+
+    <!-- 3. ECOGRAFÍA TRANSVAGINAL -->
+    <article class="card">
+      <h2>Ecografía Transvaginal</h2>
+      <p class="card-desc">Estudio ginecológico detallado para el cuidado integral de tu salud femenina.</p>
+
+      <div class="price-box">
+        <div class="price-row">
+          <span class="price-label">Ecografía + Consulta Internista</span>
+          <span class="price-value">$130.000</span>
+        </div>
+        <div class="price-row">
+          <span class="price-label">Con 5 Exámenes de seguimiento</span>
+          <span class="price-value green">$160.000</span>
+        </div>
+      </div>
+
+      <ul class="features">
+        <li><span class="check">✔</span> <strong>Consulta médica especializada</strong> (Médico Internista)</li>
+        <li><span class="check">✔</span> Entrega de resultados el mismo día</li>
+        <li><span class="check">✅</span> <em>Opción $160.000 incluye:</em> Uroanálisis, Helicobacter pylori, Glucometría, Oximetría y Presión arterial</li>
+      </ul>
+
+      <div class="btn-group">
+        <button class="btn btn-green" onclick="agendar('transvaginal', 'Paquete Completo + 5 Exámenes $160.000', 160000)">
+          Agendar con 5 Exámenes ($160.000)
+        </button>
+        <button class="btn btn-outline" onclick="agendar('transvaginal', 'Ecografía + Consulta $130.000', 130000)">
+          Solo Ecografía + Consulta ($130.000)
+        </button>
+      </div>
+    </article>
+
+  </main>
+
+  <footer>
+    <p><strong>Ecoalfa</strong> • Carrera 28 # 14-33, Local 2 y 3, Edificio Elim, Piso 1, Barrio San Alonso, Bucaramanga.</p>
+    <p style="margin-top: 6px;">Al hacer clic en agendar serás dirigido a nuestro WhatsApp oficial para confirmar tu cita.</p>
+  </footer>
+
+  <!-- Firebase + Rotación automática de WhatsApp -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBs85ZtM0tUI5XYypWTze-8xfPJj3EaV5g",
+      authDomain: "ecoalfa-6f9d1.firebaseapp.com",
+      databaseURL: "https://ecoalfa-6f9d1-default-rtdb.firebaseio.com",
+      projectId: "ecoalfa-6f9d1",
+      storageBucket: "ecoalfa-6f9d1.firebasestorage.app",
+      messagingSenderId: "760816764581",
+      appId: "1:760816764581:web:31ef204b23ca5980852f4c",
+      measurementId: "G-77WWNZFNY6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+
+    // Rotación automática diaria de los 3 números de WhatsApp
+    const numeros = ["573046403909", "573046403784", "573180647832"];
+    const diaDelAno = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+
+    const asignacionHoy = {
+      prostata:     numeros[(diaDelAno + 0) % 3],
+      abdominal:    numeros[(diaDelAno + 1) % 3],
+      transvaginal: numeros[(diaDelAno + 2) % 3]
+    };
+
+    window.agendar = function(tipo, plan, precio) {
+      // 1. Disparo de evento Lead en Meta Pixel
+      if (typeof fbq === 'function') {
+        fbq('track', 'Lead', {
+          content_name: `Ecoalfa Bucaramanga - ${tipo} - ${plan}`,
+          value: precio,
+          currency: 'COP'
+        });
+      }
+
+      // 2. Registro en Firebase Analytics
+      logEvent(analytics, 'click_whatsapp_lead', {
+        sede: 'bucaramanga',
+        ecografia: tipo,
+        plan: plan,
+        valor: precio
+      });
+
+      // 3. Redirección al WhatsApp asignado hoy para esa ecografía
+      const telefono = asignacionHoy[tipo];
+      const nombreEco = tipo === 'abdominal' ? 'Abdominal Total' : tipo === 'prostata' ? 'de Próstata' : 'Transvaginal';
+      const mensaje = `Hola Ecoalfa, vengo de la página web. Quiero agendar mi Ecografía ${nombreEco} (${plan}) en Bucaramanga.`;
+      const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+      window.open(url, '_blank');
+    };
+  </script>
+</body>
+</html>
