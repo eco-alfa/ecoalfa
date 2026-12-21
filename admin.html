@@ -1430,25 +1430,43 @@
 
         try {
           const savedDocs = [];
+          let usedFallback = false;
           for (const [index, file] of files.entries()) {
-            const safeName = file.name.replace(/[^\w.\-]+/g, "_");
-            const storagePath = `ecografias/${ecoId}/${Date.now()}-${index}-${safeName}`;
-            const fileRef = storageRef(storage, storagePath);
-            await uploadBytes(fileRef, file, { contentType: file.type || "video/mp4" });
-            const url = await getDownloadURL(fileRef);
-            const poster = await createVideoPoster(file).catch(() => "");
-            const item = {
-              kind: "eco",
-              ecografia: ecoId,
-              url,
-              name: file.name,
-              type: file.type || "video/mp4",
-              poster,
-              storagePath,
-              position: Date.now() + index
-            };
-            const docRef = await addDoc(collection(db, "siteMedia"), item);
-            savedDocs.push({ id: docRef.id, ...item });
+            let saved = null;
+            try {
+              const safeName = file.name.replace(/[^\w.\-]+/g, "_");
+              const storagePath = `ecografias/${ecoId}/${Date.now()}-${index}-${safeName}`;
+              const fileRef = storageRef(storage, storagePath);
+              await uploadBytes(fileRef, file, { contentType: file.type || "video/mp4" });
+              const url = await getDownloadURL(fileRef);
+              const poster = await createVideoPoster(file).catch(() => "");
+              const item = {
+                kind: "eco",
+                ecografia: ecoId,
+                url,
+                name: file.name,
+                type: file.type || "video/mp4",
+                poster,
+                storagePath,
+                position: Date.now() + index
+              };
+              const docRef = await addDoc(collection(db, "siteMedia"), item);
+              saved = { id: docRef.id, ...item };
+            } catch (storageError) {
+              console.warn("Storage falló, usando método alterno (base64/RTDB):", storageError);
+              if (file.size > 7 * 1024 * 1024) {
+                throw new Error(`Firebase Storage no está disponible (${storageError?.message || storageError}). El video pesa más de 7 MB y necesita Storage: revisa que esté habilitado y que las reglas de Storage permitan escribir en /ecografias.`);
+              }
+              usedFallback = true;
+              const item = await prepareMediaUpload(file, index, "eco");
+              item.kind = "eco";
+              item.ecografia = ecoId;
+              item.position = Date.now() + index;
+              const rtdbItemRef = push(dbRef(rtdb, "siteMedia/eco"));
+              await set(rtdbItemRef, item);
+              saved = { id: rtdbItemRef.key, ...item, source: "rtdb" };
+            }
+            savedDocs.push(saved);
           }
 
           ecoMediaItems = [...ecoMediaItems, ...savedDocs];
@@ -1460,11 +1478,12 @@
           if (input) input.value = "";
           pendingEcoFiles[ecoId] = [];
           bindAdminEvents();
-          showMessage("Video de ecografía guardado.", "success");
+          showMessage(usedFallback
+            ? "Video guardado (modo alterno, máx. 7 MB). Para videos grandes habilita Firebase Storage."
+            : "Video de ecografía guardado.", "success");
         } catch (error) {
           console.error("Error subiendo video de ecografía:", error);
-          const msg = error?.message?.includes("muy grande") ? error.message : "Error subiendo el video.";
-          showMessage(msg, "error");
+          showMessage(error?.message || "Error subiendo el video.", "error");
         } finally {
           button.disabled = false;
           button.textContent = "Subir video";
