@@ -38,11 +38,13 @@
       let galleryMediaItems = [];
       let heroMediaItems = [];
       let storeMediaItems = [];
+      let ecoMediaItems = [];
       let pendingPromoFiles = [];
       let pendingGalleryFiles = [];
       let pendingHeroFiles = [];
       let pendingStoreFiles = [];
       let pendingFacebookVideoFiles = [];
+      let pendingEcoFiles = { abdominal: [], prostata: [], transvaginal: [] };
 
       const DEFAULT_CONFIG = {
         companyName: "Ecoalfa",
@@ -177,6 +179,7 @@
         galleryMediaItems = await loadMediaByKind("gallery");
         heroMediaItems = await loadMediaByKind("hero");
         storeMediaItems = await loadMediaByKind("store");
+        ecoMediaItems = await loadMediaByKind("eco");
 
         currentConfig.promoItems = promoMediaItems;
         currentConfig.galleryItems = galleryMediaItems;
@@ -228,7 +231,7 @@
           heroItems: deleteField()
         }, { merge: true });
 
-        currentConfig = { ...payload, promoItems: promoMediaItems, galleryItems: galleryMediaItems, heroItems: heroMediaItems, storeItems: storeMediaItems };
+        currentConfig = { ...payload, promoItems: promoMediaItems, galleryItems: galleryMediaItems, heroItems: heroMediaItems, storeItems: storeMediaItems, ecoItems: ecoMediaItems };
         showMessage("Configuración guardada correctamente.", "success");
       }
 
@@ -311,6 +314,62 @@
         }));
       }
 
+      const ECO_TYPES = [
+        { id: "abdominal", name: "Ecografía Abdominal Total", desc: "Hígado, riñones, vesícula, páncreas, colon." },
+        { id: "transvaginal", name: "Ecografía Transvaginal", desc: "Estudio ginecológico rápido y seguro." },
+        { id: "prostata", name: "Ecografía de Próstata", desc: "Chequeo prostático con privacidad." }
+      ];
+
+      function renderEcoPanels() {
+        return ECO_TYPES.map((eco) => {
+          const items = (ecoMediaItems || []).filter((item) => item.ecografia === eco.id);
+          return `
+            <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+              <h2 class="text-lg font-bold text-slate-900">${escapeHtml(eco.name)}</h2>
+              <p class="mt-1 text-sm text-slate-500">${escapeHtml(eco.desc)} — el primer video de la lista es el que se muestra en la página.</p>
+              <div class="mt-5 space-y-4">
+                <div>
+                  <label class="mb-1 block text-sm font-medium text-slate-700">URL de video (MP4, WebM o YouTube)</label>
+                  <input id="eco-url-${eco.id}" type="text" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100" />
+                </div>
+                <button id="add-eco-url-${eco.id}" class="w-full rounded-xl border border-emerald-700 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50">Agregar por URL</button>
+                <div class="border-t border-slate-200 pt-4">
+                  <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">O subir video directamente (máx. 7 MB)</p>
+                  <div class="mt-2">
+                    <input id="eco-files-${eco.id}" type="file" accept="video/*" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700" />
+                  </div>
+                  <button id="upload-eco-${eco.id}" class="mt-2 w-full rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800">Subir video</button>
+                </div>
+                <div id="eco-list-${eco.id}" class="space-y-3">
+                  ${renderEcoItems(items, eco.id)}
+                </div>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      function renderEcoItems(items, ecoId) {
+        if (!items || items.length === 0) {
+          return `<p class="text-sm text-slate-500">No hay videos para esta ecografía.</p>`;
+        }
+        return items.map((item) => {
+          const isVideo = (item.type || "").startsWith("video") || item.type === "video/youtube";
+          const thumbnail = item.poster
+            ? `<img src="${item.poster}" alt="" class="h-16 w-16 rounded-lg object-cover bg-slate-100" />`
+            : `<div class="flex h-16 w-16 items-center justify-center rounded-lg bg-slate-100 text-slate-500 text-xs font-semibold">Video</div>`;
+          return `
+            <div class="flex items-center gap-3 rounded-xl border border-slate-200 p-3">
+              ${thumbnail}
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-slate-900">${escapeHtml(item.name || "Video")}</p>
+                <p class="text-xs text-slate-500">${escapeHtml(item.type || "video")} ${!isVideo ? "· no es video" : ""}</p>
+              </div>
+              <button data-remove-eco="${item.id || ""}" data-eco-id="${ecoId}" class="rounded-lg px-2 py-1 text-sm font-medium text-red-600 hover:bg-red-50">Quitar</button>
+            </div>
+          `;
+        }).join("");
+      }
+
       function renderAdmin() {
         const cfg = currentConfig || DEFAULT_CONFIG;
         const storeOptions = (cfg.storeItems || []).map((item) =>
@@ -331,6 +390,7 @@
                 <div class="flex gap-3">
                   <a href="./landing.html" target="_blank" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">Ver landing</a>
                   <a href="./ecoalfa.html" target="_blank" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">Ver Facebook Ads</a>
+                  <a href="./ecografias.html" target="_blank" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">Ver ecografías</a>
                   <button id="logout-btn" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">Salir</button>
                 </div>
               </div>
@@ -343,6 +403,7 @@
                 <button data-tab="media" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Media</button>
                 <button data-tab="tienda" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Tienda</button>
                 <button data-tab="facebook" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Facebook Ads</button>
+                <button data-tab="eco" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Ecografías</button>
               </div>
             </nav>
 
@@ -648,6 +709,16 @@
                 </div>
               </div>
 
+              <!-- TAB: ECOGRAFÍAS -->
+              <div id="tab-eco" class="admin-panel hidden">
+                <div class="space-y-6">
+                  <div class="rounded-2xl bg-blue-50 p-4 text-sm text-blue-800">
+                    <strong>Videos de ecografías:</strong> Se muestran en <a href="./ecografias.html" target="_blank" class="underline font-semibold">ecografias.html</a> dentro de la tarjeta de cada estudio. Sube un video por URL o archivo (máx. 7 MB). También acepta URLs de YouTube.
+                  </div>
+                  ${renderEcoPanels()}
+                </div>
+              </div>
+
               <div class="mt-6">
                 <button id="save-config" class="w-full rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white transition hover:bg-emerald-800">Guardar configuración</button>
                 <p id="admin-message" class="hidden rounded-xl px-4 py-3 text-sm"></p>
@@ -778,7 +849,8 @@
           let deleted = false;
           console.log("[delete] id:", id, "source:", item?.source, "rtdbPath:", rtdbPath);
 
-          if (item?.source === "rtdb" || item?.source == null) {
+          const isRtdb = item?.source === "rtdb";
+          if (isRtdb) {
             try {
               await remove(dbRef(rtdb, rtdbPath));
               deleted = true;
@@ -789,7 +861,7 @@
             }
           }
 
-          if (item?.source !== "rtdb" || !deleted) {
+          if (!isRtdb || !deleted) {
             try {
               await deleteDoc(doc(db, "siteMedia", id));
               deleted = true;
@@ -980,6 +1052,35 @@
 
         document.getElementById("facebook-video-files").addEventListener("change", (event) => {
           pendingFacebookVideoFiles = Array.from(event.target.files);
+        });
+
+        ECO_TYPES.forEach((eco) => {
+          document.getElementById(`add-eco-url-${eco.id}`)?.addEventListener("click", () => addEcoUrl(eco.id));
+          document.getElementById(`upload-eco-${eco.id}`)?.addEventListener("click", () => uploadEcoFiles(eco.id));
+          document.getElementById(`eco-files-${eco.id}`)?.addEventListener("change", (event) => {
+            pendingEcoFiles[eco.id] = Array.from(event.target.files);
+          });
+        });
+
+        document.querySelectorAll("[data-remove-eco]").forEach((button) => {
+          button.addEventListener("click", async () => {
+            const id = button.dataset.removeEco;
+            const ecoId = button.dataset.ecoId;
+            if (!id || !ecoId) return;
+            const item = ecoMediaItems.find((item) => item.id === id);
+            const { deleted, errors } = await deleteMediaItem(id, item, `siteMedia/eco/${id}`);
+            if (deleted) {
+              ecoMediaItems = ecoMediaItems.filter((item) => item.id !== id);
+              const list = document.getElementById(`eco-list-${ecoId}`);
+              if (list) {
+                list.innerHTML = renderEcoItems(ecoMediaItems.filter((i) => i.ecografia === ecoId), ecoId);
+              }
+              bindAdminEvents();
+              showMessage("Video eliminado.", "success");
+            } else {
+              showMessage("No se pudo eliminar: " + errors.join("; "), "error");
+            }
+          });
         });
       }
 
@@ -1268,6 +1369,75 @@
         } catch (error) {
           console.error("Error subiendo video de Facebook:", error);
           showMessage(error.message || "Error subiendo el video.", "error");
+        } finally {
+          button.disabled = false;
+          button.textContent = "Subir video";
+        }
+      }
+
+      async function addEcoUrl(ecoId) {
+        const input = document.getElementById(`eco-url-${ecoId}`);
+        const url = input.value.trim();
+        if (!url || !isValidUrl(url)) {
+          showMessage("Ingresa una URL válida.", "error");
+          return;
+        }
+        const item = { ...buildPromoItemFromUrl(url), kind: "eco", ecografia: ecoId, position: Date.now() };
+        const docRef = await addDoc(collection(db, "siteMedia"), item);
+        const saved = { id: docRef.id, ...item };
+        ecoMediaItems = [...ecoMediaItems, saved];
+        const list = document.getElementById(`eco-list-${ecoId}`);
+        if (list) {
+          list.innerHTML = renderEcoItems(ecoMediaItems.filter((i) => i.ecografia === ecoId), ecoId);
+        }
+        input.value = "";
+        bindAdminEvents();
+        showMessage("Video de ecografía agregado.", "success");
+      }
+
+      async function uploadEcoFiles(ecoId) {
+        const files = pendingEcoFiles[ecoId] || [];
+        if (!files.length) {
+          showMessage("Selecciona un video.", "error");
+          return;
+        }
+        const oversized = files.filter((file) => file.size > 7 * 1024 * 1024);
+        if (oversized.length > 0) {
+          showMessage("El video es muy grande: máximo 7 MB.", "error");
+          return;
+        }
+
+        const button = document.getElementById(`upload-eco-${ecoId}`);
+        button.disabled = true;
+        button.textContent = "Subiendo...";
+
+        try {
+          const uploads = await Promise.all(
+            files.map((file, index) => prepareMediaUpload(file, index, "eco"))
+          );
+          const savedDocs = await Promise.all(
+            uploads.map(async (item) => {
+              const rtdbItemRef = push(dbRef(rtdb, "siteMedia/eco"));
+              const payload = { ...item, kind: "eco", ecografia: ecoId };
+              await set(rtdbItemRef, payload);
+              return { id: rtdbItemRef.key, ...payload, source: "rtdb" };
+            })
+          );
+
+          ecoMediaItems = [...ecoMediaItems, ...savedDocs];
+          const list = document.getElementById(`eco-list-${ecoId}`);
+          if (list) {
+            list.innerHTML = renderEcoItems(ecoMediaItems.filter((i) => i.ecografia === ecoId), ecoId);
+          }
+          const input = document.getElementById(`eco-files-${ecoId}`);
+          if (input) input.value = "";
+          pendingEcoFiles[ecoId] = [];
+          bindAdminEvents();
+          showMessage("Video de ecografía guardado.", "success");
+        } catch (error) {
+          console.error("Error subiendo video de ecografía:", error);
+          const msg = error?.message?.includes("muy grande") ? error.message : "Error subiendo el video.";
+          showMessage(msg, "error");
         } finally {
           button.disabled = false;
           button.textContent = "Subir video";

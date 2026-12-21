@@ -8,3 +8,4 @@
 - Landing page (`landing.html`) lee su configuración dinámica desde Firestore `config/siteConfig`. Solo admin y médicos pueden editarla desde `admin.html`.
 - Archivos publicitarios (imágenes/videos) se almacenan en Firebase Storage bajo `promos/`; tienen lectura pública y escritura solo para admin/médico.
 - `admin.html` requiere autenticación con rol `admin` o `medico` y `active: true`.
+- Página pública `ecografias.html` (landing de ecografías con Meta Pixel): carga videos por tipo (`abdominal`, `transvaginal`, `prostata`) desde Firestore `siteMedia` con `kind: "eco"` + campo `ecografia` (URLs/YouTube) y RTDB `siteMedia/eco` (archivos subidos en base64). Se administran desde el tab "Ecografías" de `admin.html`. Enlazada desde `landing.html` (nav, tarjeta de servicios, footer) y `ecoalfa.html` (footer).

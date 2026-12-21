@@ -14,6 +14,18 @@
       "hero": {
         ".read": true,
         ".write": "auth != null"
+      },
+      "eco": {
+        ".read": true,
+        ".write": "auth != null"
+      },
+      "store": {
+        ".read": true,
+        ".write": "auth != null"
+      },
+      "facebookVideo": {
+        ".read": true,
+        ".write": "auth != null"
       }
     }
   }

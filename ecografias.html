@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ecoalfa | Ecografías Especializadas y Consulta Médica en Bucaramanga</title>
-  <meta name="description" content="Ecografía Abdominal Total, Próstata y Transvaginal con consulta médica especializada (Médico Internista) y exámenes de seguimiento en Ecoalfa Bucaramanga." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ecoalfa | Ecografías en Bucaramanga — Agenda hoy, resultados el mismo día</title>
+  <meta name="description" content="Ecografía Abdominal Total, Transvaginal y Próstata con consulta médica especializada (Médico Internista). Agenda por WhatsApp y recibe resultados el mismo día en Ecoalfa Bucaramanga." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -45,12 +45,13 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Inter', sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 50px;
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
     }
 
     /* Header */
@@ -58,19 +59,18 @@
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 10px 16px;
       position: sticky;
       top: 0;
       z-index: 100;
     }
     .header-inner {
-      max-width: 1120px;
+      max-width: 720px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
     }
     .brand {
       display: inline-flex;
@@ -79,7 +79,7 @@
       text-decoration: none;
     }
     .brand-title {
-      font-size: 1.65rem;
+      font-size: 1.5rem;
       font-weight: 900;
       letter-spacing: -0.5px;
       line-height: 1;
@@ -87,36 +87,136 @@
     .brand-title span:first-child { color: var(--blue); }
     .brand-title span:last-child { color: var(--green); }
     .brand-sub {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--green);
       font-style: italic;
       font-weight: 600;
       margin-top: 2px;
     }
-    .header-web-btn {
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .menu-toggle {
       display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 46px;
+      height: 46px;
+      padding: 10px;
       background: var(--blue-soft);
-      color: var(--blue-dark);
-      text-decoration: none;
-      font-size: 0.84rem;
-      font-weight: 700;
-      padding: 9px 14px;
-      border-radius: 10px;
       border: 1px solid #BAE6FD;
-      transition: background 0.2s ease, transform 0.15s ease;
+      border-radius: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    .header-web-btn:hover {
-      background: #BAE6FD;
-      transform: translateY(-1px);
+    .menu-toggle span {
+      display: block;
+      height: 2.5px;
+      width: 100%;
+      background: var(--blue-dark);
+      border-radius: 2px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .menu-toggle.active span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .menu-toggle.active span:nth-child(2) { opacity: 0; }
+    .menu-toggle.active span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    /* Bottom sheet (menú hamburguesa) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 200;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .eco-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #FFFFFF;
+      border-radius: 22px 22px 0 0;
+      padding: 14px 20px calc(20px + env(safe-area-inset-bottom));
+      transform: translateY(105%);
+      transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+      z-index: 201;
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.25);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .eco-sheet.open { transform: translateY(0); }
+    .sheet-handle {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      margin: 0 auto 12px;
+    }
+    .eco-sheet h3 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #0F172A;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .eco-sheet .sheet-sub {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .sheet-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .sheet-option:active { transform: scale(0.98); }
+    .sheet-option:hover, .sheet-option:focus-visible { border-color: var(--green); background: var(--green-soft); outline: none; }
+    .sheet-option .opt-main { display: flex; flex-direction: column; gap: 2px; }
+    .sheet-option .opt-name { font-size: 0.98rem; font-weight: 800; color: #0F172A; }
+    .sheet-option .opt-desc { font-size: 0.78rem; color: var(--muted); }
+    .sheet-option .opt-price {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--green-dark);
+      white-space: nowrap;
+      background: #FFFFFF;
+      border: 1px solid #BBF7D0;
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+    .sheet-close {
+      width: 100%;
+      margin-top: 4px;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
     }
 
     /* Hero */
     .hero {
-      max-width: 960px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 32px 20px 18px;
+      padding: 26px 16px 14px;
       text-align: center;
     }
     .rating-pill {
@@ -126,16 +226,18 @@
       background: #FFFFFF;
       border: 1px solid var(--border);
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-      padding: 7px 16px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--text);
       margin-bottom: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
     .stars { color: var(--amber); letter-spacing: 1px; }
     .hero h1 {
-      font-size: clamp(1.7rem, 4vw, 2.35rem);
+      font-size: clamp(1.65rem, 6vw, 2.3rem);
       font-weight: 900;
       line-height: 1.15;
       margin-bottom: 12px;
@@ -144,21 +246,21 @@
     .hero h1 span { color: var(--blue); }
     .hero p {
       color: var(--muted);
-      font-size: 1rem;
-      max-width: 660px;
-      margin: 0 auto 18px;
+      font-size: 0.95rem;
+      max-width: 600px;
+      margin: 0 auto 16px;
     }
     .trust-strip {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       margin-top: 10px;
     }
     .trust-item {
       background: var(--blue-soft);
       color: var(--blue-dark);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       padding: 6px 12px;
       border-radius: 8px;
@@ -168,54 +270,68 @@
       color: #166534;
     }
 
-    /* Alert Banner */
+    /* Urgency banner */
     .alert-banner {
-      max-width: 1120px;
-      margin: 18px auto 0;
-      padding: 0 20px;
+      max-width: 720px;
+      margin: 14px auto 0;
+      padding: 0 16px;
     }
     .alert-inner {
       background: linear-gradient(135deg, #0088D1 0%, #00669E 100%);
       color: #FFFFFF;
       border-radius: 16px;
-      padding: 16px 20px;
+      padding: 16px 18px;
       text-align: center;
       box-shadow: 0 8px 24px rgba(0, 136, 209, 0.18);
     }
     .alert-inner h2 {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       margin-bottom: 4px;
     }
     .alert-inner p {
-      font-size: 0.9rem;
-      opacity: 0.92;
+      font-size: 0.86rem;
+      opacity: 0.94;
+    }
+    .alert-inner .urgency-tag {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
     }
 
-    /* Cards Grid */
-    .grid {
-      max-width: 1120px;
-      margin: 26px auto;
-      padding: 0 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(315px, 1fr));
-      gap: 24px;
+    /* Cards */
+    .cards {
+      max-width: 720px;
+      margin: 22px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
     }
-
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 26px 22px;
+      padding: 22px 18px;
       display: flex;
       flex-direction: column;
       box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
       position: relative;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      scroll-margin-top: 84px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 14px 32px rgba(0, 136, 209, 0.10);
+    .card.flash {
+      animation: cardFlash 1.8s ease;
+    }
+    @keyframes cardFlash {
+      0%, 100% { box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04); }
+      35% { box-shadow: 0 0 0 6px rgba(57, 169, 29, 0.30), 0 14px 32px rgba(57, 169, 29, 0.18); }
     }
     .card.featured {
       border: 2.5px solid var(--blue);
@@ -227,7 +343,7 @@
       transform: translateX(-50%);
       background: var(--blue);
       color: #fff;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       padding: 4px 14px;
       border-radius: 999px;
@@ -235,18 +351,92 @@
       letter-spacing: 0.6px;
       white-space: nowrap;
     }
+    .scarcity-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      align-self: flex-start;
+    }
 
-    .card-header { margin-bottom: 14px; }
+    .card-header { margin-bottom: 12px; }
     .card h3 {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 800;
       color: #0F172A;
       line-height: 1.2;
       margin-bottom: 6px;
     }
     .card-desc {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--muted);
+    }
+
+    /* Video */
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0F172A;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .video-wrap video,
+    .video-wrap iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 0;
+    }
+    .video-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #94A3B8;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 12px;
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    }
+    .video-empty .play-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(57, 169, 29, 0.18);
+      border: 2px solid var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: #86EFAC;
+    }
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      backdrop-filter: blur(4px);
     }
 
     /* Symptoms Box */
@@ -258,7 +448,7 @@
       margin-bottom: 14px;
     }
     .symptoms-title {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.4px;
@@ -278,7 +468,7 @@
       border: 1px solid #FEF3C7;
       border-radius: 8px;
       padding: 6px 8px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
       color: #1E293B;
       line-height: 1.25;
@@ -289,7 +479,7 @@
       border-left: 3.5px solid var(--blue);
       padding: 10px 12px;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #0C4A6E;
       margin-bottom: 14px;
     }
@@ -309,7 +499,7 @@
     .price-box {
       background: #F8FAFC;
       border-radius: 14px;
-      padding: 14px;
+      padding: 12px 14px;
       margin-bottom: 16px;
       border: 1px solid var(--border);
     }
@@ -317,8 +507,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 0;
+      padding: 7px 0;
       border-bottom: 1px dashed #CBD5E1;
+      gap: 10px;
     }
     .price-row:last-child {
       border-bottom: none;
@@ -334,31 +525,31 @@
       display: block;
       font-weight: 400;
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.73rem;
     }
     .price-right { text-align: right; }
     .old-price {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: #94A3B8;
       text-decoration: line-through;
       font-weight: 600;
     }
     .price-value {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 900;
       color: var(--blue);
     }
-    .price-value.green { color: var(--green); }
+    .price-value.green { color: var(--green-dark); }
 
     /* Features List */
     .features {
       list-style: none;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       flex-grow: 1;
     }
     .features li {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       margin-bottom: 7px;
       display: flex;
       align-items: flex-start;
@@ -382,14 +573,16 @@
       justify-content: center;
       gap: 8px;
       width: 100%;
+      min-height: 52px;
       padding: 14px 16px;
       border-radius: 12px;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-weight: 800;
       text-decoration: none;
       border: none;
       cursor: pointer;
       transition: transform 0.15s ease, background 0.2s ease;
+      font-family: inherit;
     }
     .btn:active { transform: scale(0.98); }
     .btn-green {
@@ -407,27 +600,27 @@
 
     /* Testimonials */
     .testimonials {
-      max-width: 1120px;
-      margin: 34px auto 0;
-      padding: 0 20px;
+      max-width: 720px;
+      margin: 30px auto 0;
+      padding: 0 16px;
     }
     .section-title {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .section-title h2 {
-      font-size: 1.5rem;
+      font-size: 1.4rem;
       font-weight: 800;
       color: #0F172A;
     }
     .section-title p {
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       color: var(--muted);
     }
     .test-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
+      grid-template-columns: 1fr;
+      gap: 14px;
     }
     .test-card {
       background: #FFFFFF;
@@ -441,54 +634,55 @@
       margin-bottom: 8px;
     }
     .test-card p {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #334155;
       font-style: italic;
       margin-bottom: 10px;
     }
     .test-card strong {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #0F172A;
     }
 
-    /* Main Website CTA Box */
+    /* Web CTA */
     .web-cta {
-      max-width: 1120px;
-      margin: 34px auto 0;
-      padding: 0 20px;
+      max-width: 720px;
+      margin: 30px auto 0;
+      padding: 0 16px;
     }
     .web-cta-card {
       background: #FFFFFF;
       border: 2px solid var(--blue);
       border-radius: 20px;
-      padding: 26px 24px;
+      padding: 22px 20px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 18px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
       box-shadow: 0 8px 24px rgba(0, 136, 209, 0.08);
+      text-align: center;
     }
     .web-cta-text h2 {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: #0F172A;
       margin-bottom: 4px;
     }
     .web-cta-text p {
-      font-size: 0.92rem;
+      font-size: 0.86rem;
       color: var(--muted);
     }
     .btn-blue {
       background: var(--blue);
       color: #FFFFFF;
       text-decoration: none;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
-      padding: 14px 22px;
+      padding: 14px 20px;
       border-radius: 12px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       box-shadow: 0 4px 14px rgba(0, 136, 209, 0.28);
       transition: background 0.2s ease, transform 0.15s ease;
@@ -500,11 +694,11 @@
     }
 
     footer {
-      max-width: 900px;
-      margin: 38px auto 0;
-      padding: 0 20px;
+      max-width: 720px;
+      margin: 34px auto 0;
+      padding: 0 16px;
       text-align: center;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
     footer strong { color: var(--text); }
@@ -514,21 +708,110 @@
       text-decoration: none;
     }
     footer a:hover { text-decoration: underline; }
+
+    /* Sticky CTA inferior */
+    .sticky-cta {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 90;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.10);
+    }
+    .sticky-cta-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sticky-cta-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .sticky-cta-text strong {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.2;
+    }
+    .sticky-cta-text span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .sticky-cta .btn {
+      width: auto;
+      min-height: 48px;
+      padding: 12px 18px;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+      border-radius: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .test-grid { grid-template-columns: repeat(3, 1fr); }
+      .symptoms-grid { grid-template-columns: repeat(2, 1fr); }
+    }
   </style>
 </head>
 <body>
 
   <header>
     <div class="header-inner">
-      <a href="https://eco-alfa.github.io/ecoalfa/landing.html" class="brand">
+      <a href="./landing.html" class="brand">
         <div class="brand-title"><span>ECO</span><span>ALFA</span></div>
         <div class="brand-sub">su salud es lo más importante</div>
       </a>
-      <a href="https://eco-alfa.github.io/ecoalfa/landing.html" class="header-web-btn" target="_blank" rel="noopener">
-        🌐 Conocer nuestra página web
-      </a>
+      <div class="header-actions">
+        <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menú de ecografías" aria-expanded="false" aria-controls="eco-sheet">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
     </div>
   </header>
+
+  <!-- Menú hamburguesa: selección de tipo de ecografía -->
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+  <div class="eco-sheet" id="eco-sheet" role="dialog" aria-modal="true" aria-label="Elige tu ecografía">
+    <div class="sheet-handle"></div>
+    <h3>¿Qué ecografía necesitas?</h3>
+    <p class="sheet-sub">Cupos limitados hoy · Resultados el mismo día · Atención privada</p>
+
+    <button class="sheet-option" data-goto="abdominal">
+      <span class="opt-main">
+        <span class="opt-name">Abdomen Total</span>
+        <span class="opt-desc">Hígado, riñones, vesícula, colon y más</span>
+      </span>
+      <span class="opt-price">$160.000</span>
+    </button>
+
+    <button class="sheet-option" data-goto="transvaginal">
+      <span class="opt-main">
+        <span class="opt-name">Transvaginal</span>
+        <span class="opt-desc">Estudio ginecológico rápido y seguro</span>
+      </span>
+      <span class="opt-price">desde $130.000</span>
+    </button>
+
+    <button class="sheet-option" data-goto="prostata">
+      <span class="opt-main">
+        <span class="opt-name">Próstata</span>
+        <span class="opt-desc">Chequeo prostático sin exponerte</span>
+      </span>
+      <span class="opt-price">desde $130.000</span>
+    </button>
+
+    <button class="sheet-close" id="sheet-close">Cerrar</button>
+  </div>
 
   <section class="hero">
     <div class="rating-pill">
@@ -550,14 +833,17 @@
     <div class="alert-inner">
       <h2>Escucha a tu cuerpo: no esperes a que una molestia avance</h2>
       <p>La detección temprana hace la diferencia. Revisa los síntomas frecuentes y separa tu cita hoy con atención profesional y privada.</p>
+      <span class="urgency-tag">⏳ Agenda hoy — cupos limitados</span>
     </div>
   </div>
 
-  <main class="grid">
+  <main class="cards">
 
     <!-- 1. ECOGRAFÍA ABDOMINAL TOTAL -->
-    <article class="card featured">
+    <article class="card featured" id="eco-abdominal" data-eco="abdominal">
       <div class="popular-tag">Más Solicitada</div>
+      <div class="scarcity-tag">🔥 Quedan pocos cupos hoy</div>
+      <div class="video-wrap" data-video="abdominal"></div>
       <div class="card-header">
         <h3>Ecografía Abdominal Total</h3>
         <p class="card-desc">Evaluación completa de tus órganos internos, con enfoque en sistema digestivo y colon.</p>
@@ -595,14 +881,16 @@
       </ul>
 
       <div class="btn-group">
-        <button class="btn btn-green" onclick="agendar('abdominal', 'Paquete Completo $160.000', 160000)">
-          Agendar Abdominal ($160.000)
+        <button class="btn btn-green" onclick="agendar('abdominal', 'Abdomen Total $160.000', 160000)">
+          Agendar Abdomen Total ($160.000)
         </button>
       </div>
     </article>
 
     <!-- 2. ECOGRAFÍA DE PRÓSTATA -->
-    <article class="card">
+    <article class="card" id="eco-prostata" data-eco="prostata">
+      <div class="scarcity-tag">🔥 Agenda antes de que se acaben los cupos</div>
+      <div class="video-wrap" data-video="prostata"></div>
       <div class="card-header">
         <h3>Ecografía de Próstata</h3>
         <p class="card-desc">Evaluación oportuna del tamaño y estado prostático con interpretación médica especializada.</p>
@@ -631,7 +919,7 @@
           </div>
         </div>
         <div class="price-row">
-          <span class="price-label">Con 5 Exámenes<small>Chequeo integral de seguimiento</small></span>
+          <span class="price-label">Combo + 5 Exámenes<small>Chequeo integral de seguimiento</small></span>
           <div class="price-right">
             <span class="price-value green">$160.000</span>
           </div>
@@ -641,21 +929,23 @@
       <ul class="features">
         <li><span class="check">✔</span> <strong>Consulta médica especializada</strong> (Médico Internista)</li>
         <li><span class="check">✔</span> Entrega de resultados el mismo día</li>
-        <li><span class="check">✅</span> <em>Opción $160.000 incluye:</em> Uroanálisis, Helicobacter pylori, Glucometría, Oximetría y Presión arterial</li>
+        <li><span class="check">✅</span> <em>Combo $160.000 incluye:</em> Uroanálisis, Helicobacter pylori, Glucometría, Oximetría y Presión arterial</li>
       </ul>
 
       <div class="btn-group">
-        <button class="btn btn-green" onclick="agendar('prostata', 'Paquete Completo + 5 Exámenes $160.000', 160000)">
-          Agendar con 5 Exámenes ($160.000)
+        <button class="btn btn-green" onclick="agendar('prostata', 'Combo Próstata $160.000', 160000)">
+          Combo Próstata ($160.000)
         </button>
-        <button class="btn btn-outline" onclick="agendar('prostata', 'Ecografía + Consulta $130.000', 130000)">
-          Solo Ecografía + Consulta ($130.000)
+        <button class="btn btn-outline" onclick="agendar('prostata', 'Agendar Próstata $130.000', 130000)">
+          Agendar Próstata ($130.000)
         </button>
       </div>
     </article>
 
     <!-- 3. ECOGRAFÍA TRANSVAGINAL -->
-    <article class="card">
+    <article class="card" id="eco-transvaginal" data-eco="transvaginal">
+      <div class="scarcity-tag">🔥 Agenda antes de que se acaben los cupos</div>
+      <div class="video-wrap" data-video="transvaginal"></div>
       <div class="card-header">
         <h3>Ecografía Transvaginal</h3>
         <p class="card-desc">Estudio ginecológico detallado, rápido y seguro para tu total tranquilidad y cuidado femenino.</p>
@@ -684,7 +974,7 @@
           </div>
         </div>
         <div class="price-row">
-          <span class="price-label">Con 5 Exámenes<small>Chequeo integral de seguimiento</small></span>
+          <span class="price-label">Combo + 5 Exámenes<small>Chequeo integral de seguimiento</small></span>
           <div class="price-right">
             <span class="price-value green">$160.000</span>
           </div>
@@ -694,15 +984,15 @@
       <ul class="features">
         <li><span class="check">✔</span> <strong>Consulta médica especializada</strong> (Médico Internista)</li>
         <li><span class="check">✔</span> Informe médico inmediato el mismo día</li>
-        <li><span class="check">✅</span> <em>Opción $160.000 incluye:</em> Uroanálisis, Helicobacter pylori, Glucometría, Oximetría y Presión arterial</li>
+        <li><span class="check">✅</span> <em>Combo $160.000 incluye:</em> Uroanálisis, Helicobacter pylori, Glucometría, Oximetría y Presión arterial</li>
       </ul>
 
       <div class="btn-group">
-        <button class="btn btn-green" onclick="agendar('transvaginal', 'Paquete Completo + 5 Exámenes $160.000', 160000)">
-          Agendar con 5 Exámenes ($160.000)
+        <button class="btn btn-green" onclick="agendar('transvaginal', 'Combo Transvaginal $160.000', 160000)">
+          Combo Transvaginal ($160.000)
         </button>
-        <button class="btn btn-outline" onclick="agendar('transvaginal', 'Ecografía + Consulta $130.000', 130000)">
-          Solo Ecografía + Consulta ($130.000)
+        <button class="btn btn-outline" onclick="agendar('transvaginal', 'Agendar Transvaginal $130.000', 130000)">
+          Agendar Transvaginal ($130.000)
         </button>
       </div>
     </article>
@@ -741,7 +1031,7 @@
         <h2>¿Quieres conocer más sobre nuestros servicios médicos?</h2>
         <p>Visita nuestra página web principal para ver toda la información de Ecoalfa, sedes y atención especializada.</p>
       </div>
-      <a href="https://eco-alfa.github.io/ecoalfa/landing.html" class="btn-blue" target="_blank" rel="noopener">
+      <a href="./landing.html" class="btn-blue">
         🌐 Visitar Página Principal
       </a>
     </div>
@@ -750,15 +1040,28 @@
   <footer>
     <p><strong>Ecoalfa</strong> • Carrera 28 # 14-33, Local 2 y 3, Edificio Elim, Piso 1, Barrio San Alonso, Bucaramanga.</p>
     <p style="margin-top: 6px;">
-      Conoce nuestra página web principal: <a href="https://eco-alfa.github.io/ecoalfa/landing.html" target="_blank" rel="noopener">eco-alfa.github.io/ecoalfa/landing.html</a>
+      Conoce nuestra página web principal: <a href="./landing.html">eco-alfa.github.io/ecoalfa/landing.html</a>
     </p>
     <p style="margin-top: 6px;">Al hacer clic en agendar serás dirigido a nuestro WhatsApp oficial para confirmar tu cita.</p>
   </footer>
 
-  <!-- Firebase + Rotación automática de WhatsApp -->
+  <!-- CTA fijo inferior -->
+  <div class="sticky-cta">
+    <div class="sticky-cta-inner">
+      <div class="sticky-cta-text">
+        <strong>¿No sabes cuál elegir?</strong>
+        <span>Resultados el mismo día · Atención privada</span>
+      </div>
+      <button class="btn btn-green" id="sticky-open-menu" type="button">Elegir ecografía</button>
+    </div>
+  </div>
+
+  <!-- Firebase + Videos de ecografías + Rotación WhatsApp -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import { getDatabase, ref as dbRef, get, child } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBs85ZtM0tUI5XYypWTze-8xfPJj3EaV5g",
@@ -773,6 +1076,8 @@
 
     const app = initializeApp(firebaseConfig);
     const analytics = getAnalytics(app);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
 
     // Rotación automática diaria de los 3 números de WhatsApp
     const numeros = ["573046403909", "573046403784", "573180647832"];
@@ -783,6 +1088,27 @@
       abdominal:    numeros[(diaDelAno + 1) % 3],
       transvaginal: numeros[(diaDelAno + 2) % 3]
     };
+
+    const NOMBRES_ECO = {
+      abdominal: 'Abdomen Total',
+      prostata: 'de Próstata',
+      transvaginal: 'Transvaginal'
+    };
+
+    const ecoViewTracked = new Set();
+
+    function trackEcoView(tipo) {
+      if (ecoViewTracked.has(tipo)) return;
+      ecoViewTracked.add(tipo);
+      if (typeof fbq === 'function') {
+        fbq('track', 'ViewContent', {
+          content_name: `Ecoalfa Bucaramanga - Ecografía ${NOMBRES_ECO[tipo] || tipo}`,
+          content_category: 'ecografia',
+          content_type: 'product'
+        });
+      }
+      logEvent(analytics, 'view_ecografia', { ecografia: tipo });
+    }
 
     window.agendar = function(tipo, plan, precio) {
       // 1. Disparo de evento Lead en Meta Pixel
@@ -804,11 +1130,149 @@
 
       // 3. Redirección al WhatsApp asignado hoy para esa ecografía
       const telefono = asignacionHoy[tipo];
-      const nombreEco = tipo === 'abdominal' ? 'Abdominal Total' : tipo === 'prostata' ? 'de Próstata' : 'Transvaginal';
+      const nombreEco = NOMBRES_ECO[tipo] || tipo;
       const mensaje = `Hola Ecoalfa, vengo de la página web. Quiero agendar mi Ecografía ${nombreEco} (${plan}) en Bucaramanga.`;
       const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
       window.open(url, '_blank');
     };
+
+    /* ---------- Menú hamburguesa / bottom sheet ---------- */
+    const sheet = document.getElementById('eco-sheet');
+    const backdrop = document.getElementById('sheet-backdrop');
+    const menuToggle = document.getElementById('menu-toggle');
+    const stickyOpen = document.getElementById('sticky-open-menu');
+
+    function openSheet() {
+      sheet.classList.add('open');
+      backdrop.classList.add('open');
+      menuToggle.classList.add('active');
+      menuToggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSheet() {
+      sheet.classList.remove('open');
+      backdrop.classList.remove('open');
+      menuToggle.classList.remove('active');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+    menuToggle.addEventListener('click', () => sheet.classList.contains('open') ? closeSheet() : openSheet());
+    stickyOpen.addEventListener('click', openSheet);
+    document.getElementById('sheet-close').addEventListener('click', closeSheet);
+    backdrop.addEventListener('click', closeSheet);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+    document.querySelectorAll('.sheet-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tipo = btn.dataset.goto;
+        closeSheet();
+        irAEcografia(tipo);
+      });
+    });
+
+    function irAEcografia(tipo) {
+      const card = document.getElementById(`eco-${tipo}`);
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      card.classList.remove('flash');
+      void card.offsetWidth;
+      card.classList.add('flash');
+      trackEcoView(tipo);
+    }
+
+    /* ---------- Videos por ecografía ---------- */
+    function renderEcoVideo(wrap, item) {
+      wrap.innerHTML = '';
+      if (!item || !item.url) {
+        wrap.innerHTML = `
+          <div class="video-empty">
+            <div class="play-icon">▶</div>
+            <span>Video del procedimiento</span>
+            <span style="font-size:0.72rem;color:#64748B">Disponible pronto</span>
+          </div>`;
+        return;
+      }
+      const badge = document.createElement('div');
+      badge.className = 'video-badge';
+      badge.textContent = 'Cómo se realiza';
+      wrap.appendChild(badge);
+
+      if (item.type === 'video/youtube' || /youtube\.com|youtu\.be/.test(item.url || '')) {
+        let src = item.url;
+        if (!src.includes('embed')) {
+          src = src.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/');
+        }
+        const iframe = document.createElement('iframe');
+        iframe.src = src;
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframe.allowFullscreen = true;
+        iframe.loading = 'lazy';
+        iframe.title = 'Video de la ecografía';
+        wrap.appendChild(iframe);
+        return;
+      }
+
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      if (item.poster) video.poster = item.poster;
+      const source = document.createElement('source');
+      source.src = item.url;
+      source.type = item.type && item.type.startsWith('video') ? item.type : 'video/mp4';
+      video.appendChild(source);
+      wrap.appendChild(video);
+    }
+
+    async function loadEcoVideos() {
+      const items = [];
+      try {
+        const fsSnap = await getDocs(collection(db, 'siteMedia'));
+        fsSnap.docs.forEach((d) => {
+          const data = d.data();
+          if (data.kind === 'eco') items.push({ id: d.id, ...data });
+        });
+      } catch (e) {
+        console.warn('No se pudo leer siteMedia de Firestore:', e);
+      }
+      try {
+        const rtdbSnap = await get(child(dbRef(rtdb), 'siteMedia/eco'));
+        if (rtdbSnap.exists()) {
+          Object.entries(rtdbSnap.val()).forEach(([id, item]) => {
+            items.push({ id, ...item, source: 'rtdb' });
+          });
+        }
+      } catch (e) {
+        console.warn('No se pudo leer siteMedia/eco de RTDB:', e);
+      }
+
+      const porTipo = { abdominal: [], prostata: [], transvaginal: [] };
+      items
+        .filter((i) => porTipo[i.ecografia])
+        .sort((a, b) => (a.position || 0) - (b.position || 0))
+        .forEach((i) => porTipo[i.ecografia].push(i));
+
+      Object.entries(porTipo).forEach(([tipo, lista]) => {
+        const wrap = document.querySelector(`[data-video="${tipo}"]`);
+        if (!wrap) return;
+        const videoItem = lista.find((i) => (i.type || '').startsWith('video') || i.type === 'video/youtube') || lista[0];
+        renderEcoVideo(wrap, videoItem || null);
+      });
+    }
+
+    /* ---------- ViewContent al hacer scroll (para Meta Pixel) ---------- */
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            trackEcoView(entry.target.dataset.eco);
+          }
+        });
+      }, { threshold: 0.35 });
+      document.querySelectorAll('.card[data-eco]').forEach((card) => observer.observe(card));
+    }
+
+    loadEcoVideos().catch((e) => console.warn('Error cargando videos de ecografías:', e));
   </script>
 </body>
 </html>
