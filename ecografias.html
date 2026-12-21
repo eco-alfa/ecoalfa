@@ -922,7 +922,7 @@
     <div class="pick-grid">
       <button class="pick-btn" type="button" data-pick="abdominal">
         <span class="pk-text">
-          <span class="pk-name">Abdomen Total</span>
+          <span class="pk-name">Ecografía Abdominal Total</span>
           <span class="pk-desc">Hígado, riñones, vesícula y colon</span>
         </span>
         <span class="pk-side">
@@ -932,7 +932,7 @@
       </button>
       <button class="pick-btn" type="button" data-pick="transvaginal">
         <span class="pk-text">
-          <span class="pk-name">Transvaginal</span>
+          <span class="pk-name">Ecografía Transvaginal</span>
           <span class="pk-desc">Estudio ginecológico rápido y seguro</span>
         </span>
         <span class="pk-side">
@@ -942,7 +942,7 @@
       </button>
       <button class="pick-btn" type="button" data-pick="prostata">
         <span class="pk-text">
-          <span class="pk-name">Próstata</span>
+          <span class="pk-name">Ecografía de Próstata</span>
           <span class="pk-desc">Chequeo prostático con privacidad</span>
         </span>
         <span class="pk-side">
@@ -1165,7 +1165,7 @@
 
     <button class="sheet-option" data-goto="abdominal">
       <span class="opt-main">
-        <span class="opt-name">Abdomen Total</span>
+        <span class="opt-name">Ecografía Abdominal Total</span>
         <span class="opt-desc">Dolor abdominal, gases, hinchazón, control de colon</span>
         <span class="opt-price">$160.000</span>
       </span>
@@ -1174,7 +1174,7 @@
 
     <button class="sheet-option" data-goto="transvaginal">
       <span class="opt-main">
-        <span class="opt-name">Transvaginal</span>
+        <span class="opt-name">Ecografía Transvaginal</span>
         <span class="opt-desc">Dolor pélvico, sangrado irregular, quistes, miomas</span>
         <span class="opt-price">desde $130.000</span>
       </span>
@@ -1183,7 +1183,7 @@
 
     <button class="sheet-option" data-goto="prostata">
       <span class="opt-main">
-        <span class="opt-name">Próstata</span>
+        <span class="opt-name">Ecografía de Próstata</span>
         <span class="opt-desc">Orinar frecuente, chorro débil, molestia al orinar</span>
         <span class="opt-price">desde $130.000</span>
       </span>
@@ -1282,7 +1282,10 @@
       const nombreEco = NOMBRES_ECO[tipo] || tipo;
       const mensaje = `Hola Ecoalfa, vengo de la página web. Quiero agendar mi Ecografía ${nombreEco} (${plan}) en Bucaramanga.`;
       const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
-      window.open(url, '_blank');
+      const win = window.open(url, '_blank');
+      if (!win) {
+        window.location.href = url;
+      }
     };
 
     /* ---------- Selector de ecografía (acordeón) ---------- */
