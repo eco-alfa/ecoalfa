@@ -862,52 +862,21 @@
 
     /* Panel desplegable por ecografía */
     .eco-panel {
+      display: none;
       padding: 0;
       overflow: hidden;
-      max-height: 4000px;
-      transition: max-height 0.45s ease;
     }
     .eco-panel.open {
-      max-height: 4000px;
+      display: block;
+      animation: slideDown 0.3s ease forwards;
     }
-    .panel-head {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: none;
-      border: 0;
-      padding: 18px 20px;
-      cursor: pointer;
-      text-align: left;
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .panel-head .ph-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-    .panel-head .ph-text strong { font-size: 1.08rem; font-weight: 800; color: #0F172A; }
-    .panel-head .ph-text small { font-size: 0.8rem; color: var(--muted); }
-    .panel-head .ph-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .panel-head .ph-price { font-size: 0.92rem; font-weight: 800; color: var(--green); white-space: nowrap; }
-    .panel-head .ph-chev {
-      font-size: 1.3rem;
-      color: var(--muted);
-      line-height: 1;
-      transition: transform 0.3s ease;
-    }
-    .eco-panel.open .ph-chev { transform: rotate(180deg); }
     .panel-body {
-      position: relative;
-      max-height: 0;
-      overflow: hidden;
-      padding: 0 20px;
-      transition: max-height 0.45s ease, padding 0.3s ease;
-    }
-    .eco-panel.open .panel-body {
-      max-height: 4000px;
       padding: 0 20px 20px;
     }
-    .eco-panel.open .video-wrap { margin-top: 4px; }
-    .eco-panel .popular-tag,
-    .eco-panel .scarcity-tag { top: 14px; }
-
     @media (min-width: 640px) {
       .test-grid { grid-template-columns: repeat(3, 1fr); }
       .symptoms-grid { grid-template-columns: repeat(2, 1fr); }
@@ -982,16 +951,6 @@
 
     <!-- 1. ECOGRAFÍA ABDOMINAL TOTAL -->
     <article class="eco-panel featured" id="eco-abdominal" data-eco="abdominal">
-      <button class="panel-head" type="button" data-toggle="abdominal">
-        <span class="ph-text">
-          <strong>Ecografía Abdominal Total</strong>
-          <small>Evaluación completa de órganos internos, colon y sistema digestivo</small>
-        </span>
-        <span class="ph-side">
-          <span class="ph-price">$160.000</span>
-          <span class="ph-chev">⌄</span>
-        </span>
-      </button>
       <div class="panel-body">
       <div class="popular-tag">Más Solicitada</div>
       <div class="scarcity-tag">🔥 Quedan pocos cupos hoy</div>
@@ -1038,16 +997,6 @@
 
     <!-- 2. ECOGRAFÍA DE PRÓSTATA -->
     <article class="eco-panel" id="eco-prostata" data-eco="prostata">
-      <button class="panel-head" type="button" data-toggle="prostata">
-        <span class="ph-text">
-          <strong>Ecografía de Próstata</strong>
-          <small>Chequeo prostático rápido, seguro y con privacidad</small>
-        </span>
-        <span class="ph-side">
-          <span class="ph-price">desde $130.000</span>
-          <span class="ph-chev">⌄</span>
-        </span>
-      </button>
       <div class="panel-body">
       <div class="scarcity-tag">🔥 Agenda antes de que se acaben los cupos</div>
       <div class="video-wrap" data-video="prostata"></div>
@@ -1101,16 +1050,6 @@
 
     <!-- 3. ECOGRAFÍA TRANSVAGINAL -->
     <article class="eco-panel" id="eco-transvaginal" data-eco="transvaginal">
-      <button class="panel-head" type="button" data-toggle="transvaginal">
-        <span class="ph-text">
-          <strong>Ecografía Transvaginal</strong>
-          <small>Estudio ginecológico detallado y sin dolor</small>
-        </span>
-        <span class="ph-side">
-          <span class="ph-price">desde $130.000</span>
-          <span class="ph-chev">⌄</span>
-        </span>
-      </button>
       <div class="panel-body">
       <div class="scarcity-tag">🔥 Agenda antes de que se acaben los cupos</div>
       <div class="video-wrap" data-video="transvaginal"></div>
@@ -1313,7 +1252,11 @@
     function openEcoPanel(tipo, scroll) {
       console.log("openEcoPanel", tipo, scroll);
       document.querySelectorAll('.eco-panel').forEach((panel) => {
-        panel.classList.toggle('open', panel.id === `eco-${tipo}`);
+        if (panel.id === `eco-${tipo}`) {
+          panel.classList.add('open');
+        } else {
+          panel.classList.remove('open');
+        }
       });
       trackEcoView(tipo);
       if (scroll !== false) {
@@ -1321,25 +1264,12 @@
         card.classList.remove('flash');
         void card.offsetWidth;
         card.classList.add('flash');
-        setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+        setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
       }
     }
 
     document.querySelectorAll('.pick-btn').forEach((btn) => {
       btn.addEventListener('click', () => openEcoPanel(btn.dataset.pick));
-    });
-
-    document.querySelectorAll('.panel-head').forEach((head) => {
-      head.addEventListener('click', () => {
-        const tipo = head.dataset.toggle;
-        const panel = document.getElementById(`eco-${tipo}`);
-        if (panel.classList.contains('open')) {
-          panel.classList.remove('open');
-        } else {
-          openEcoPanel(tipo, false);
-          panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
     });
 
     /* ---------- Videos por ecografía ---------- */
