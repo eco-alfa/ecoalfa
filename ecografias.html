@@ -1217,10 +1217,14 @@
       video.playsInline = true;
       video.preload = 'metadata';
       if (item.poster) video.poster = item.poster;
-      const source = document.createElement('source');
-      source.src = item.url;
-      source.type = item.type && item.type.startsWith('video') ? item.type : 'video/mp4';
-      video.appendChild(source);
+      video.src = item.url;
+      video.addEventListener('error', () => {
+        wrap.innerHTML = `
+          <div class="video-empty">
+            <div class="play-icon">▶</div>
+            <span>No se puede reproducir este video</span>
+          </div>`;
+      }, { once: true });
       wrap.appendChild(video);
     }
 

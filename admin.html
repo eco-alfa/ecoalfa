@@ -14,6 +14,7 @@
       import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
       import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, getDocs, addDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
       import { getDatabase, ref as dbRef, push, set, update, get, remove, child } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+      import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
 
       const firebaseConfig = {
         apiKey: "AIzaSyBs85ZtM0tUI5XYypWTze-8xfPJj3EaV5g",
@@ -29,6 +30,7 @@
       const auth = getAuth(app);
       const db = getFirestore(app);
       const rtdb = getDatabase(app);
+      const storage = getStorage(app);
 
       const appContainer = document.getElementById("app");
       let currentUser = null;
@@ -274,14 +276,24 @@
       }
 
       async function loadMediaByKind(kind) {
-        const fsSnap = await getDocs(collection(db, "siteMedia"));
-        const fsItems = fsSnap.docs
-          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }))
-          .filter((item) => item.kind === kind);
-        const rtdbSnap = await get(child(dbRef(rtdb), `siteMedia/${kind}`));
-        const rtdbItems = rtdbSnap.exists()
-          ? Object.entries(rtdbSnap.val()).map(([id, item]) => ({ id, ...item, source: "rtdb" }))
-          : [];
+        let fsItems = [];
+        try {
+          const fsSnap = await getDocs(collection(db, "siteMedia"));
+          fsItems = fsSnap.docs
+            .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }))
+            .filter((item) => item.kind === kind);
+        } catch (e) {
+          console.warn(`Error leyendo siteMedia de Firestore (${kind}):`, e);
+        }
+        let rtdbItems = [];
+        try {
+          const rtdbSnap = await get(child(dbRef(rtdb), `siteMedia/${kind}`));
+          rtdbItems = rtdbSnap.exists()
+            ? Object.entries(rtdbSnap.val()).map(([id, item]) => ({ id, ...item, source: "rtdb" }))
+            : [];
+        } catch (e) {
+          console.warn(`Error leyendo siteMedia/${kind} de RTDB:`, e);
+        }
         return [...fsItems, ...rtdbItems].sort((a, b) => (a.position || 0) - (b.position || 0));
       }
 
@@ -334,7 +346,7 @@
                 </div>
                 <button id="add-eco-url-${eco.id}" class="w-full rounded-xl border border-emerald-700 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50">Agregar por URL</button>
                 <div class="border-t border-slate-200 pt-4">
-                  <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">O subir video directamente (máx. 7 MB)</p>
+                  <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">O subir video directamente (sin límite de tamaño)</p>
                   <div class="mt-2">
                     <input id="eco-files-${eco.id}" type="file" accept="video/*" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700" />
                   </div>
@@ -713,7 +725,7 @@
               <div id="tab-eco" class="admin-panel hidden">
                 <div class="space-y-6">
                   <div class="rounded-2xl bg-blue-50 p-4 text-sm text-blue-800">
-                    <strong>Videos de ecografías:</strong> Se muestran en <a href="./ecografias.html" target="_blank" class="underline font-semibold">ecografias.html</a> dentro de la tarjeta de cada estudio. Sube un video por URL o archivo (máx. 7 MB). También acepta URLs de YouTube.
+                    <strong>Videos de ecografías:</strong> Se muestran en <a href="./ecografias.html" target="_blank" class="underline font-semibold">ecografias.html</a> dentro de la tarjeta de cada estudio. Sube un video por URL o archivo — los archivos se guardan en Firebase Storage sin límite de tamaño. También acepta URLs de YouTube.
                   </div>
                   ${renderEcoPanels()}
                 </div>
@@ -858,6 +870,16 @@
             } catch (e) {
               errors.push(`RTDB: ${e.message}`);
               console.warn("[delete] RTDB error:", e);
+            }
+          }
+
+          if (item?.storagePath) {
+            try {
+              await deleteObject(storageRef(storage, item.storagePath));
+              console.log("[delete] Storage ok:", item.storagePath);
+            } catch (e) {
+              errors.push(`Storage: ${e.message}`);
+              console.warn("[delete] Storage error:", e);
             }
           }
 
@@ -1401,28 +1423,33 @@
           showMessage("Selecciona un video.", "error");
           return;
         }
-        const oversized = files.filter((file) => file.size > 7 * 1024 * 1024);
-        if (oversized.length > 0) {
-          showMessage("El video es muy grande: máximo 7 MB.", "error");
-          return;
-        }
 
         const button = document.getElementById(`upload-eco-${ecoId}`);
         button.disabled = true;
         button.textContent = "Subiendo...";
 
         try {
-          const uploads = await Promise.all(
-            files.map((file, index) => prepareMediaUpload(file, index, "eco"))
-          );
-          const savedDocs = await Promise.all(
-            uploads.map(async (item) => {
-              const rtdbItemRef = push(dbRef(rtdb, "siteMedia/eco"));
-              const payload = { ...item, kind: "eco", ecografia: ecoId };
-              await set(rtdbItemRef, payload);
-              return { id: rtdbItemRef.key, ...payload, source: "rtdb" };
-            })
-          );
+          const savedDocs = [];
+          for (const [index, file] of files.entries()) {
+            const safeName = file.name.replace(/[^\w.\-]+/g, "_");
+            const storagePath = `ecografias/${ecoId}/${Date.now()}-${index}-${safeName}`;
+            const fileRef = storageRef(storage, storagePath);
+            await uploadBytes(fileRef, file, { contentType: file.type || "video/mp4" });
+            const url = await getDownloadURL(fileRef);
+            const poster = await createVideoPoster(file).catch(() => "");
+            const item = {
+              kind: "eco",
+              ecografia: ecoId,
+              url,
+              name: file.name,
+              type: file.type || "video/mp4",
+              poster,
+              storagePath,
+              position: Date.now() + index
+            };
+            const docRef = await addDoc(collection(db, "siteMedia"), item);
+            savedDocs.push({ id: docRef.id, ...item });
+          }
 
           ecoMediaItems = [...ecoMediaItems, ...savedDocs];
           const list = document.getElementById(`eco-list-${ecoId}`);
