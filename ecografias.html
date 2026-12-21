@@ -198,6 +198,13 @@
       padding: 6px 12px;
       border-radius: 10px;
     }
+    .sheet-option .opt-arrow {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--green);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .sheet-close {
       width: 100%;
       margin-top: 4px;
@@ -337,19 +344,19 @@
       border: 2.5px solid var(--blue);
     }
     .popular-tag {
-      position: absolute;
-      top: -13px;
-      left: 50%;
-      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
       background: var(--blue);
       color: #fff;
       font-size: 0.7rem;
       font-weight: 800;
-      padding: 4px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       white-space: nowrap;
+      margin-bottom: 10px;
+      align-self: flex-start;
     }
     .scarcity-tag {
       display: inline-flex;
@@ -1149,6 +1156,43 @@
     <p style="margin-top: 6px;">Al hacer clic en agendar serás dirigido a nuestro WhatsApp oficial para confirmar tu cita.</p>
   </footer>
 
+  <!-- Bottom sheet: ayuda para elegir -->
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+  <div class="eco-sheet" id="eco-sheet" role="dialog" aria-modal="true" aria-label="Elige tu ecografía">
+    <div class="sheet-handle"></div>
+    <h3>¿No sabes cuál elegir?</h3>
+    <p class="sheet-sub">Toca la que más se parezca a tus síntomas</p>
+
+    <button class="sheet-option" data-goto="abdominal">
+      <span class="opt-main">
+        <span class="opt-name">Abdomen Total</span>
+        <span class="opt-desc">Dolor abdominal, gases, hinchazón, control de colon</span>
+        <span class="opt-price">$160.000</span>
+      </span>
+      <span class="opt-arrow">Ver ›</span>
+    </button>
+
+    <button class="sheet-option" data-goto="transvaginal">
+      <span class="opt-main">
+        <span class="opt-name">Transvaginal</span>
+        <span class="opt-desc">Dolor pélvico, sangrado irregular, quistes, miomas</span>
+        <span class="opt-price">desde $130.000</span>
+      </span>
+      <span class="opt-arrow">Ver ›</span>
+    </button>
+
+    <button class="sheet-option" data-goto="prostata">
+      <span class="opt-main">
+        <span class="opt-name">Próstata</span>
+        <span class="opt-desc">Orinar frecuente, chorro débil, molestia al orinar</span>
+        <span class="opt-price">desde $130.000</span>
+      </span>
+      <span class="opt-arrow">Ver ›</span>
+    </button>
+
+    <button class="sheet-close" id="sheet-close">Cerrar</button>
+  </div>
+
   <!-- CTA fijo inferior -->
   <div class="sticky-cta">
     <div class="sticky-cta-inner">
@@ -1245,8 +1289,30 @@
     const stickyOpen = document.getElementById('sticky-open-menu');
     const pickerSection = document.getElementById('picker');
 
-    stickyOpen.addEventListener('click', () => {
-      pickerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const sheet = document.getElementById('eco-sheet');
+    const backdrop = document.getElementById('sheet-backdrop');
+
+    function openSheet() {
+      sheet.classList.add('open');
+      backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSheet() {
+      sheet.classList.remove('open');
+      backdrop.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    stickyOpen.addEventListener('click', openSheet);
+    document.getElementById('sheet-close').addEventListener('click', closeSheet);
+    backdrop.addEventListener('click', closeSheet);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+    document.querySelectorAll('.sheet-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tipo = btn.dataset.goto;
+        closeSheet();
+        openEcoPanel(tipo);
+      });
     });
 
     function openEcoPanel(tipo, scroll) {
