@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ecoalfa | Ecografías Especializadas y Consulta Médica</title>
-  <meta name="description" content="Ecografía Abdominal Total, Próstata y Transvaginal con consulta médica especializada (Médico Internista) y exámenes de seguimiento en Ecoalfa." />
+  <title>Ecoalfa | Ecografías Especializadas y Consulta Médica en Bucaramanga</title>
+  <meta name="description" content="Ecografía Abdominal Total, Próstata y Transvaginal con consulta médica especializada (Médico Internista) y exámenes de seguimiento en Ecoalfa Bucaramanga." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <!-- Meta Pixel Code -->
   <script>
@@ -31,13 +31,16 @@
   <style>
     :root {
       --blue: #0088D1;
-      --blue-dark: #006CA6;
+      --blue-dark: #00669E;
+      --blue-soft: #E0F2FE;
       --green: #39A91D;
-      --green-dark: #2D8816;
-      --bg: #F6F9FC;
+      --green-dark: #2B8514;
+      --green-soft: #DCFCE7;
+      --amber: #F59E0B;
+      --bg: #F4F8FB;
       --card: #FFFFFF;
-      --text: #1E293B;
-      --muted: #64748B;
+      --text: #0F172A;
+      --muted: #475569;
       --border: #E2E8F0;
     }
 
@@ -47,59 +50,94 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 40px;
+      padding-bottom: 50px;
     }
 
+    /* Header */
     header {
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 16px 20px;
-      text-align: center;
+      padding: 12px 20px;
       position: sticky;
       top: 0;
       z-index: 100;
     }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     .brand {
       display: inline-flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       text-decoration: none;
     }
     .brand-title {
-      font-size: 1.8rem;
-      font-weight: 800;
+      font-size: 1.65rem;
+      font-weight: 900;
       letter-spacing: -0.5px;
       line-height: 1;
     }
     .brand-title span:first-child { color: var(--blue); }
     .brand-title span:last-child { color: var(--green); }
     .brand-sub {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       color: var(--green);
       font-style: italic;
+      font-weight: 600;
       margin-top: 2px;
     }
+    .header-web-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #BAE6FD;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .header-web-btn:hover {
+      background: #BAE6FD;
+      transform: translateY(-1px);
+    }
 
+    /* Hero */
     .hero {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 36px 20px 24px;
+      padding: 32px 20px 18px;
       text-align: center;
     }
-    .badge {
-      display: inline-block;
-      background: #E0F2FE;
-      color: var(--blue-dark);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 14px;
+    .rating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      padding: 7px 16px;
       border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
       margin-bottom: 14px;
     }
+    .stars { color: var(--amber); letter-spacing: 1px; }
     .hero h1 {
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1.2;
+      font-size: clamp(1.7rem, 4vw, 2.35rem);
+      font-weight: 900;
+      line-height: 1.15;
       margin-bottom: 12px;
       color: #0F172A;
     }
@@ -107,117 +145,232 @@
     .hero p {
       color: var(--muted);
       font-size: 1rem;
-      max-width: 650px;
-      margin: 0 auto;
+      max-width: 660px;
+      margin: 0 auto 18px;
+    }
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .trust-item {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .trust-item.green {
+      background: var(--green-soft);
+      color: #166534;
     }
 
+    /* Alert Banner */
+    .alert-banner {
+      max-width: 1120px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+    }
+    .alert-inner {
+      background: linear-gradient(135deg, #0088D1 0%, #00669E 100%);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 16px 20px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 136, 209, 0.18);
+    }
+    .alert-inner h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .alert-inner p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    /* Cards Grid */
     .grid {
-      max-width: 1100px;
-      margin: 24px auto;
+      max-width: 1120px;
+      margin: 26px auto;
       padding: 0 20px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(315px, 1fr));
       gap: 24px;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px 24px;
+      border-radius: 22px;
+      padding: 26px 22px;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+      position: relative;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 12px 30px rgba(0, 136, 209, 0.08);
+      box-shadow: 0 14px 32px rgba(0, 136, 209, 0.10);
     }
     .card.featured {
-      border: 2px solid var(--blue);
-      position: relative;
+      border: 2.5px solid var(--blue);
     }
     .popular-tag {
       position: absolute;
-      top: -12px;
+      top: -13px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--blue);
       color: #fff;
       font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 12px;
+      font-weight: 800;
+      padding: 4px 14px;
       border-radius: 999px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
     }
 
-    .card h2 {
-      font-size: 1.35rem;
-      font-weight: 700;
+    .card-header { margin-bottom: 14px; }
+    .card h3 {
+      font-size: 1.4rem;
+      font-weight: 800;
       color: #0F172A;
+      line-height: 1.2;
       margin-bottom: 6px;
     }
     .card-desc {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
-      margin-bottom: 18px;
     }
 
+    /* Symptoms Box */
+    .symptoms-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .symptoms-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #92400E;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .symptoms-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .symptom-pill {
+      background: #FFFFFF;
+      border: 1px solid #FEF3C7;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #1E293B;
+      line-height: 1.25;
+    }
+
+    .organs-box {
+      background: #F0F9FF;
+      border-left: 3.5px solid var(--blue);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #0C4A6E;
+      margin-bottom: 14px;
+    }
+
+    .comfort-note {
+      background: var(--green-soft);
+      color: #166534;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    /* Price Box */
     .price-box {
       background: #F8FAFC;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       border: 1px solid var(--border);
     }
     .price-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #CBD5E1;
     }
-    .price-row:last-child { margin-bottom: 0; }
+    .price-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .price-row:first-child { padding-top: 0; }
     .price-label {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text);
-      font-weight: 500;
+      font-weight: 600;
+    }
+    .price-label small {
+      display: block;
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    .price-right { text-align: right; }
+    .old-price {
+      display: block;
+      font-size: 0.75rem;
+      color: #94A3B8;
+      text-decoration: line-through;
+      font-weight: 600;
     }
     .price-value {
-      font-size: 1.2rem;
-      font-weight: 800;
+      font-size: 1.25rem;
+      font-weight: 900;
       color: var(--blue);
     }
     .price-value.green { color: var(--green); }
 
-    .organs-box {
-      background: #F0F9FF;
-      border-left: 3px solid var(--blue);
-      padding: 10px 12px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      color: #0C4A6E;
-      margin-bottom: 16px;
-    }
-
+    /* Features List */
     .features {
       list-style: none;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       flex-grow: 1;
     }
     .features li {
-      font-size: 0.9rem;
-      margin-bottom: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 7px;
       display: flex;
       align-items: flex-start;
       gap: 8px;
+      color: #334155;
     }
     .features li span.check {
       color: var(--green);
-      font-weight: bold;
+      font-weight: 800;
     }
 
+    /* Buttons */
     .btn-group {
       display: flex;
       flex-direction: column;
@@ -231,58 +384,194 @@
       width: 100%;
       padding: 14px 16px;
       border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 0.94rem;
+      font-weight: 800;
       text-decoration: none;
       border: none;
       cursor: pointer;
-      transition: background 0.2s ease;
+      transition: transform 0.15s ease, background 0.2s ease;
     }
+    .btn:active { transform: scale(0.98); }
     .btn-green {
       background: var(--green);
       color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(57, 169, 29, 0.28);
     }
     .btn-green:hover { background: var(--green-dark); }
     .btn-outline {
       background: #FFFFFF;
       color: var(--blue);
-      border: 1.5px solid var(--blue);
+      border: 2px solid var(--blue);
     }
     .btn-outline:hover { background: #F0F9FF; }
 
+    /* Testimonials */
+    .testimonials {
+      max-width: 1120px;
+      margin: 34px auto 0;
+      padding: 0 20px;
+    }
+    .section-title {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .section-title h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .section-title p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .test-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+    .test-card .stars {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    .test-card p {
+      font-size: 0.9rem;
+      color: #334155;
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+    .test-card strong {
+      font-size: 0.82rem;
+      color: #0F172A;
+    }
+
+    /* Main Website CTA Box */
+    .web-cta {
+      max-width: 1120px;
+      margin: 34px auto 0;
+      padding: 0 20px;
+    }
+    .web-cta-card {
+      background: #FFFFFF;
+      border: 2px solid var(--blue);
+      border-radius: 20px;
+      padding: 26px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      box-shadow: 0 8px 24px rgba(0, 136, 209, 0.08);
+    }
+    .web-cta-text h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 4px;
+    }
+    .web-cta-text p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .btn-blue {
+      background: var(--blue);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 14px 22px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 136, 209, 0.28);
+      transition: background 0.2s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-blue:hover {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+    }
+
     footer {
       max-width: 900px;
-      margin: 40px auto 0;
+      margin: 38px auto 0;
       padding: 0 20px;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
     footer strong { color: var(--text); }
+    footer a {
+      color: var(--blue);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
 
   <header>
-    <a href="#" class="brand">
-      <div class="brand-title"><span>ECO</span><span>ALFA</span></div>
-      <div class="brand-sub">su salud es lo más importante</div>
-    </a>
+    <div class="header-inner">
+      <a href="https://eco-alfa.github.io/ecoalfa/landing.html" class="brand">
+        <div class="brand-title"><span>ECO</span><span>ALFA</span></div>
+        <div class="brand-sub">su salud es lo más importante</div>
+      </a>
+      <a href="https://eco-alfa.github.io/ecoalfa/landing.html" class="header-web-btn" target="_blank" rel="noopener">
+        🌐 Conocer nuestra página web
+      </a>
+    </div>
   </header>
 
   <section class="hero">
-    <div class="badge">📍 Bucaramanga • Resultados el mismo día</div>
-    <h1>Ecografías Especializadas con <span>Médico Internista</span></h1>
-    <p>Conoce exactamente qué incluye tu estudio y su valor antes de agendar. Atención rápida, equipos de alta resolución y seguimiento médico profesional.</p>
+    <div class="rating-pill">
+      <span class="stars">★★★★★</span>
+      <span>4.9 / 5</span>
+      <span style="color:#CBD5E1">|</span>
+      <span>+10.000 pacientes atendidos</span>
+    </div>
+    <h1>Detecta a tiempo y cuida tu salud con <span>Médico Internista</span></h1>
+    <p>Un examen rápido, preciso y sin costos ocultos que te brinda tranquilidad desde el primer día. Elige tu ecografía y agenda directo por WhatsApp.</p>
+    <div class="trust-strip">
+      <span class="trust-item">📍 Sede Bucaramanga</span>
+      <span class="trust-item green">✔ Resultados el mismo día</span>
+      <span class="trust-item">🩺 Informe médico inmediato</span>
+    </div>
   </section>
+
+  <div class="alert-banner">
+    <div class="alert-inner">
+      <h2>Escucha a tu cuerpo: no esperes a que una molestia avance</h2>
+      <p>La detección temprana hace la diferencia. Revisa los síntomas frecuentes y separa tu cita hoy con atención profesional y privada.</p>
+    </div>
+  </div>
 
   <main class="grid">
 
     <!-- 1. ECOGRAFÍA ABDOMINAL TOTAL -->
     <article class="card featured">
       <div class="popular-tag">Más Solicitada</div>
-      <h2>Ecografía Abdominal Total</h2>
-      <p class="card-desc">Evaluación completa de órganos internos, incluyendo valoración orientada al colon y sistema digestivo.</p>
+      <div class="card-header">
+        <h3>Ecografía Abdominal Total</h3>
+        <p class="card-desc">Evaluación completa de tus órganos internos, con enfoque en sistema digestivo y colon.</p>
+      </div>
+
+      <div class="symptoms-box">
+        <div class="symptoms-title">⚠️ ¿Sientes alguno de estos síntomas?</div>
+        <div class="symptoms-grid">
+          <div class="symptom-pill">• Inflamación o gases frecuentes</div>
+          <div class="symptom-pill">• Dolor abdominal o en costado</div>
+          <div class="symptom-pill">• Digestión pesada o acidez</div>
+          <div class="symptom-pill">• Control preventivo / colon</div>
+        </div>
+      </div>
 
       <div class="organs-box">
         <strong>Órganos evaluados:</strong> Hígado, vesícula biliar, páncreas, riñones, bazo, vejiga, aorta abdominal y <strong>valoración de asas intestinales / colon</strong>.
@@ -290,8 +579,10 @@
 
       <div class="price-box">
         <div class="price-row">
-          <span class="price-label">Paquete Completo + 5 Exámenes</span>
-          <span class="price-value green">$160.000</span>
+          <span class="price-label">Paquete Completo<small>+ Consulta Internista + 5 Exámenes</small></span>
+          <div class="price-right">
+            <span class="price-value green">$160.000</span>
+          </div>
         </div>
       </div>
 
@@ -312,17 +603,38 @@
 
     <!-- 2. ECOGRAFÍA DE PRÓSTATA -->
     <article class="card">
-      <h2>Ecografía de Próstata</h2>
-      <p class="card-desc">Detección oportuna y evaluación precisa del tamaño y estado prostático con interpretación médica.</p>
+      <div class="card-header">
+        <h3>Ecografía de Próstata</h3>
+        <p class="card-desc">Evaluación oportuna del tamaño y estado prostático con interpretación médica especializada.</p>
+      </div>
+
+      <div class="symptoms-box">
+        <div class="symptoms-title">⚠️ ¿Presentas alguna de estas señales?</div>
+        <div class="symptoms-grid">
+          <div class="symptom-pill">• Orinar frecuente en la noche</div>
+          <div class="symptom-pill">• Chorro urinario débil</div>
+          <div class="symptom-pill">• Molestia o ardor al orinar</div>
+          <div class="symptom-pill">• Chequeo anual (+40 años)</div>
+        </div>
+      </div>
+
+      <div class="comfort-note">
+        🛡️ Por tu comodidad, no exhibas tus partes íntimas.
+      </div>
 
       <div class="price-box">
         <div class="price-row">
-          <span class="price-label">Ecografía + Consulta Internista</span>
-          <span class="price-value">$130.000</span>
+          <span class="price-label">Ecografía + Consulta<small>Médico Internista</small></span>
+          <div class="price-right">
+            <span class="old-price">Antes $160.000</span>
+            <span class="price-value">$130.000</span>
+          </div>
         </div>
         <div class="price-row">
-          <span class="price-label">Con 5 Exámenes de seguimiento</span>
-          <span class="price-value green">$160.000</span>
+          <span class="price-label">Con 5 Exámenes<small>Chequeo integral de seguimiento</small></span>
+          <div class="price-right">
+            <span class="price-value green">$160.000</span>
+          </div>
         </div>
       </div>
 
@@ -344,23 +656,44 @@
 
     <!-- 3. ECOGRAFÍA TRANSVAGINAL -->
     <article class="card">
-      <h2>Ecografía Transvaginal</h2>
-      <p class="card-desc">Estudio ginecológico detallado para el cuidado integral de tu salud femenina.</p>
+      <div class="card-header">
+        <h3>Ecografía Transvaginal</h3>
+        <p class="card-desc">Estudio ginecológico detallado, rápido y seguro para tu total tranquilidad y cuidado femenino.</p>
+      </div>
+
+      <div class="symptoms-box">
+        <div class="symptoms-title">⚠️ ¿Sientes alguno de estos síntomas?</div>
+        <div class="symptoms-grid">
+          <div class="symptom-pill">• Dolor pélvico o abdominal</div>
+          <div class="symptom-pill">• Sangrado inusual / irregular</div>
+          <div class="symptom-pill">• Control quistes, miomas o SOP</div>
+          <div class="symptom-pill">• Chequeo ginecológico anual</div>
+        </div>
+      </div>
+
+      <div class="comfort-note">
+        💜 Confianza, delicadeza y privacidad total en tu cita.
+      </div>
 
       <div class="price-box">
         <div class="price-row">
-          <span class="price-label">Ecografía + Consulta Internista</span>
-          <span class="price-value">$130.000</span>
+          <span class="price-label">Ecografía + Consulta<small>Médico Internista</small></span>
+          <div class="price-right">
+            <span class="old-price">Antes $160.000</span>
+            <span class="price-value">$130.000</span>
+          </div>
         </div>
         <div class="price-row">
-          <span class="price-label">Con 5 Exámenes de seguimiento</span>
-          <span class="price-value green">$160.000</span>
+          <span class="price-label">Con 5 Exámenes<small>Chequeo integral de seguimiento</small></span>
+          <div class="price-right">
+            <span class="price-value green">$160.000</span>
+          </div>
         </div>
       </div>
 
       <ul class="features">
         <li><span class="check">✔</span> <strong>Consulta médica especializada</strong> (Médico Internista)</li>
-        <li><span class="check">✔</span> Entrega de resultados el mismo día</li>
+        <li><span class="check">✔</span> Informe médico inmediato el mismo día</li>
         <li><span class="check">✅</span> <em>Opción $160.000 incluye:</em> Uroanálisis, Helicobacter pylori, Glucometría, Oximetría y Presión arterial</li>
       </ul>
 
@@ -376,8 +709,49 @@
 
   </main>
 
+  <!-- Testimonials -->
+  <section class="testimonials">
+    <div class="section-title">
+      <h2>Lo que dicen nuestros pacientes</h2>
+      <p>Calidad, calidez y diagnóstico preciso en Bucaramanga</p>
+    </div>
+    <div class="test-grid">
+      <div class="test-card">
+        <div class="stars">★★★★★</div>
+        <p>“Me sentí muy cuidada, el doctor me explicó todo con calma y sin dolor.”</p>
+        <strong>— Mariana V., 32 años</strong>
+      </div>
+      <div class="test-card">
+        <div class="stars">★★★★★</div>
+        <p>“Atención impecable y resultados al instante. Te dan total tranquilidad.”</p>
+        <strong>— Camila R., 28 años</strong>
+      </div>
+      <div class="test-card">
+        <div class="stars">★★★★★</div>
+        <p>“Trato súper profesional y delicado. Un servicio de 10/10.”</p>
+        <strong>— Andrea M., 41 años</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Banner Página Web Principal -->
+  <section class="web-cta">
+    <div class="web-cta-card">
+      <div class="web-cta-text">
+        <h2>¿Quieres conocer más sobre nuestros servicios médicos?</h2>
+        <p>Visita nuestra página web principal para ver toda la información de Ecoalfa, sedes y atención especializada.</p>
+      </div>
+      <a href="https://eco-alfa.github.io/ecoalfa/landing.html" class="btn-blue" target="_blank" rel="noopener">
+        🌐 Visitar Página Principal
+      </a>
+    </div>
+  </section>
+
   <footer>
     <p><strong>Ecoalfa</strong> • Carrera 28 # 14-33, Local 2 y 3, Edificio Elim, Piso 1, Barrio San Alonso, Bucaramanga.</p>
+    <p style="margin-top: 6px;">
+      Conoce nuestra página web principal: <a href="https://eco-alfa.github.io/ecoalfa/landing.html" target="_blank" rel="noopener">eco-alfa.github.io/ecoalfa/landing.html</a>
+    </p>
     <p style="margin-top: 6px;">Al hacer clic en agendar serás dirigido a nuestro WhatsApp oficial para confirmar tu cita.</p>
   </footer>
 
@@ -411,6 +785,7 @@
     };
 
     window.agendar = function(tipo, plan, precio) {
+      // 1. Disparo de evento Lead en Meta Pixel
       if (typeof fbq === 'function') {
         fbq('track', 'Lead', {
           content_name: `Ecoalfa Bucaramanga - ${tipo} - ${plan}`,
@@ -419,6 +794,7 @@
         });
       }
 
+      // 2. Registro en Firebase Analytics
       logEvent(analytics, 'click_whatsapp_lead', {
         sede: 'bucaramanga',
         ecografia: tipo,
@@ -426,6 +802,7 @@
         valor: precio
       });
 
+      // 3. Redirección al WhatsApp asignado hoy para esa ecografía
       const telefono = asignacionHoy[tipo];
       const nombreEco = tipo === 'abdominal' ? 'Abdominal Total' : tipo === 'prostata' ? 'de Próstata' : 'Transvaginal';
       const mensaje = `Hola Ecoalfa, vengo de la página web. Quiero agendar mi Ecografía ${nombreEco} (${plan}) en Bucaramanga.`;
