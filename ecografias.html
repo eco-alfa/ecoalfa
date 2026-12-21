@@ -19,12 +19,12 @@
     t.src=v;s=b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', 'TU_PIXEL_ID_AQUI'); // <--- REEMPLAZA AQUÍ TU PIXEL ID
+    fbq('init', '1696856121906201');
     fbq('track', 'PageView');
   </script>
   <noscript>
     <img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=TU_PIXEL_ID_AQUI&ev=PageView&noscript=1"/>
+    src="https://www.facebook.com/tr?id=1696856121906201&ev=PageView&noscript=1"/>
   </noscript>
   <!-- End Meta Pixel Code -->
 
@@ -411,7 +411,6 @@
     };
 
     window.agendar = function(tipo, plan, precio) {
-      // 1. Disparo de evento Lead en Meta Pixel
       if (typeof fbq === 'function') {
         fbq('track', 'Lead', {
           content_name: `Ecoalfa Bucaramanga - ${tipo} - ${plan}`,
@@ -420,7 +419,6 @@
         });
       }
 
-      // 2. Registro en Firebase Analytics
       logEvent(analytics, 'click_whatsapp_lead', {
         sede: 'bucaramanga',
         ecografia: tipo,
@@ -428,7 +426,6 @@
         valor: precio
       });
 
-      // 3. Redirección al WhatsApp asignado hoy para esa ecografía
       const telefono = asignacionHoy[tipo];
       const nombreEco = tipo === 'abdominal' ? 'Abdominal Total' : tipo === 'prostata' ? 'de Próstata' : 'Transvaginal';
       const mensaje = `Hola Ecoalfa, vengo de la página web. Quiero agendar mi Ecografía ${nombreEco} (${plan}) en Bucaramanga.`;
