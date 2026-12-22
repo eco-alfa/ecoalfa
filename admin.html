@@ -416,6 +416,7 @@
                 <button data-tab="tienda" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Tienda</button>
                 <button data-tab="facebook" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Facebook Ads</button>
                 <button data-tab="eco" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Ecografías</button>
+                <button data-tab="visitas" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Visitas</button>
                 <button data-tab="visor" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Visor</button>
               </div>
             </nav>
@@ -747,6 +748,85 @@
                 </div>
               </div>
 
+              <div id="tab-visitas" class="admin-panel hidden">
+                <div class="space-y-6">
+                  <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+                    <div class="mb-6 flex items-center justify-between">
+                      <div>
+                        <h2 class="text-lg font-bold text-slate-900">Historial de Visitas</h2>
+                        <p class="text-sm text-slate-500">Registro completo de todas las visitas para comparar con Meta Pixel</p>
+                      </div>
+                      <button id="refresh-visits" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">Actualizar</button>
+                    </div>
+
+                    <!-- Dashboard de estadísticas -->
+                    <div class="mb-6 grid gap-4 sm:grid-cols-4">
+                      <div class="rounded-xl bg-blue-50 p-4">
+                        <p class="text-xs font-semibold text-blue-600 uppercase">Total Visitas</p>
+                        <p id="stat-total" class="mt-1 text-2xl font-bold text-blue-900">-</p>
+                      </div>
+                      <div class="rounded-xl bg-emerald-50 p-4">
+                        <p class="text-xs font-semibold text-emerald-600 uppercase">Hoy</p>
+                        <p id="stat-today" class="mt-1 text-2xl font-bold text-emerald-900">-</p>
+                      </div>
+                      <div class="rounded-xl bg-purple-50 p-4">
+                        <p class="text-xs font-semibold text-purple-600 uppercase">Ayer</p>
+                        <p id="stat-yesterday" class="mt-1 text-2xl font-bold text-purple-900">-</p>
+                      </div>
+                      <div class="rounded-xl bg-amber-50 p-4">
+                        <p class="text-xs font-semibold text-amber-600 uppercase">Últimos 7 días</p>
+                        <p id="stat-week" class="mt-1 text-2xl font-bold text-amber-900">-</p>
+                      </div>
+                    </div>
+
+                    <!-- Filtros -->
+                    <div class="mb-4 flex flex-wrap gap-3">
+                      <select id="filter-page" class="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500">
+                        <option value="">Todas las páginas</option>
+                        <option value="landing">Landing</option>
+                        <option value="ecografias">Ecografías</option>
+                      </select>
+                      <select id="filter-days" class="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500">
+                        <option value="7">Últimos 7 días</option>
+                        <option value="30">Últimos 30 días</option>
+                        <option value="90">Últimos 90 días</option>
+                        <option value="all">Todo el historial</option>
+                      </select>
+                      <button id="export-visits" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">Exportar CSV</button>
+                    </div>
+
+                    <!-- Tabla de visitas -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                      <table class="w-full text-sm">
+                        <thead class="bg-slate-50">
+                          <tr>
+                            <th class="px-4 py-3 text-left font-semibold text-slate-700">Fecha/Hora</th>
+                            <th class="px-4 py-3 text-left font-semibold text-slate-700">Página</th>
+                            <th class="px-4 py-3 text-left font-semibold text-slate-700">Dispositivo</th>
+                            <th class="px-4 py-3 text-left font-semibold text-slate-700">Referer</th>
+                            <th class="px-4 py-3 text-left font-semibold text-slate-700">IP</th>
+                          </tr>
+                        </thead>
+                        <tbody id="visits-table-body">
+                          <tr>
+                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">Cargando visitas...</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <!-- Paginación -->
+                    <div id="visits-pagination" class="mt-4 flex items-center justify-between">
+                      <p id="visits-info" class="text-sm text-slate-500"></p>
+                      <div class="flex gap-2">
+                        <button id="visits-prev" class="rounded-lg border border-slate-300 px-3 py-1 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50" disabled>Anterior</button>
+                        <button id="visits-next" class="rounded-lg border border-slate-300 px-3 py-1 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50" disabled>Siguiente</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div class="mt-6">
                 <button id="save-config" class="w-full rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white transition hover:bg-emerald-800">Guardar configuración</button>
                 <p id="admin-message" class="hidden rounded-xl px-4 py-3 text-sm"></p>
@@ -760,6 +840,9 @@
       }
 
       let visitorsTimer = null;
+      let visitsPage = 1;
+      let visitsPerPage = 50;
+      let allVisits = [];
 
       function startVisitorPolling() {
         if (visitorsTimer) return;
@@ -801,7 +884,195 @@
           }).join("");
         } catch (e) {
           console.warn("Error leyendo visitors:", e);
+          container.innerHTML = `<p class="text-sm text-red-600">Error: ${e.message || "No se pudo cargar visitantes"}. Verifica que las reglas de RTDB tengan la ruta "visitors" publicada.</p>`;
         }
+      }
+
+      // Funciones para el historial de visitas
+      async function loadVisitsHistory() {
+        const filterPage = document.getElementById("filter-page")?.value || "";
+        const filterDays = document.getElementById("filter-days")?.value || "7";
+        
+        const now = new Date();
+        const timezone = "America/Bogota";
+        const formatter = new Intl.DateTimeFormat("es-CO", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" });
+        
+        let minDate = null;
+        if (filterDays !== "all") {
+          const days = parseInt(filterDays);
+          minDate = new Date(now);
+          minDate.setDate(minDate.getDate() - days);
+        }
+
+        try {
+          // Intentar leer de Firestore primero (visits collection)
+          let visits = [];
+          try {
+            const q = collection(db, "visits");
+            const snap = await getDocs(q);
+            visits = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          } catch (fsError) {
+            console.warn("Error leyendo visits de Firestore, intentando RTDB:", fsError);
+            // Fallback a RTDB
+            const rtdbSnap = await get(child(dbRef(rtdb), "visitsHistory"));
+            if (rtdbSnap.exists()) {
+              visits = Object.entries(rtdbSnap.val()).map(([id, data]) => ({ id, ...data }));
+            }
+          }
+
+          // Filtrar por fecha
+          if (minDate) {
+            visits = visits.filter(v => {
+              if (!v.timestamp) return false;
+              const visitDate = new Date(v.timestamp);
+              return visitDate >= minDate;
+            });
+          }
+
+          // Filtrar por página
+          if (filterPage) {
+            visits = visits.filter(v => v.page === filterPage);
+          }
+
+          // Ordenar por timestamp descendente
+          visits.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+          allVisits = visits;
+          updateVisitsStats(visits, formatter);
+          renderVisitsTable(visits);
+        } catch (e) {
+          console.error("Error cargando historial de visitas:", e);
+          document.getElementById("visits-table-body").innerHTML = `
+            <tr><td colspan="5" class="px-4 py-8 text-center text-red-600">Error: ${e.message || "No se pudo cargar el historial"}</td></tr>
+          `;
+        }
+      }
+
+      function updateVisitsStats(visits, formatter) {
+        const now = new Date();
+        const timezone = "America/Bogota";
+        
+        const todayStr = formatter.format(now);
+        const yesterday = new Date(now);
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = formatter.format(yesterday);
+        
+        const weekAgo = new Date(now);
+        weekAgo.setDate(weekAgo.getDate() - 7);
+
+        const total = visits.length;
+        const today = visits.filter(v => {
+          if (!v.timestamp) return false;
+          const d = new Date(v.timestamp);
+          return formatter.format(d) === todayStr;
+        }).length;
+        const yesterdayCount = visits.filter(v => {
+          if (!v.timestamp) return false;
+          const d = new Date(v.timestamp);
+          return formatter.format(d) === yesterdayStr;
+        }).length;
+        const week = visits.filter(v => {
+          if (!v.timestamp) return false;
+          const d = new Date(v.timestamp);
+          return d >= weekAgo;
+        }).length;
+
+        document.getElementById("stat-total").textContent = total;
+        document.getElementById("stat-today").textContent = today;
+        document.getElementById("stat-yesterday").textContent = yesterdayCount;
+        document.getElementById("stat-week").textContent = week;
+      }
+
+      function renderVisitsTable(visits) {
+        const tbody = document.getElementById("visits-table-body");
+        const startIndex = (visitsPage - 1) * visitsPerPage;
+        const endIndex = startIndex + visitsPerPage;
+        const pageVisits = visits.slice(startIndex, endIndex);
+
+        if (pageVisits.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">No hay visitas registradas en este período.</td></tr>`;
+          document.getElementById("visits-info").textContent = "0 visitas";
+          document.getElementById("visits-prev").disabled = true;
+          document.getElementById("visits-next").disabled = true;
+          return;
+        }
+
+        const pageNames = { landing: "Landing", ecografias: "Ecografías" };
+        const timezone = "America/Bogota";
+
+        tbody.innerHTML = pageVisits.map(v => {
+          const date = v.timestamp ? new Date(v.timestamp) : new Date();
+          const dateStr = date.toLocaleString("es-CO", { 
+            timeZone: timezone, 
+            year: "numeric", 
+            month: "2-digit", 
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+          });
+          const pageTitle = pageNames[v.page] || v.page || "Desconocida";
+          const device = v.device || "Desktop";
+          const referer = v.referer ? (v.referer.length > 30 ? v.referer.substring(0, 30) + "..." : v.referer) : "Directo";
+          const ip = v.ip || "N/A";
+
+          return `
+            <tr class="border-t border-slate-100 hover:bg-slate-50">
+              <td class="px-4 py-3 text-slate-900">${dateStr}</td>
+              <td class="px-4 py-3 font-medium text-slate-900">${pageTitle}</td>
+              <td class="px-4 py-3 text-slate-600">${device}</td>
+              <td class="px-4 py-3 text-slate-600 max-w-xs truncate" title="${escapeHtml(v.referer || "")}">${escapeHtml(referer)}</td>
+              <td class="px-4 py-3 text-slate-600">${ip}</td>
+            </tr>
+          `;
+        }).join("");
+
+        // Actualizar info de paginación
+        const totalVisits = visits.length;
+        const showingFrom = startIndex + 1;
+        const showingTo = Math.min(endIndex, totalVisits);
+        document.getElementById("visits-info").textContent = `Mostrando ${showingFrom}-${showingTo} de ${totalVisits} visitas`;
+
+        // Actualizar botones de paginación
+        document.getElementById("visits-prev").disabled = visitsPage === 1;
+        document.getElementById("visits-next").disabled = endIndex >= totalVisits;
+      }
+
+      function exportVisitsToCSV() {
+        if (allVisits.length === 0) {
+          showMessage("No hay visitas para exportar.", "error");
+          return;
+        }
+
+        const headers = ["Fecha", "Hora", "Página", "Dispositivo", "Referer", "IP", "User Agent"];
+        const timezone = "America/Bogota";
+
+        const rows = allVisits.map(v => {
+          const date = v.timestamp ? new Date(v.timestamp) : new Date();
+          const dateStr = date.toLocaleDateString("es-CO", { timeZone: timezone });
+          const timeStr = date.toLocaleTimeString("es-CO", { timeZone: timezone });
+          const pageTitle = { landing: "Landing", ecografias: "Ecografías" }[v.page] || v.page || "Desconocida";
+          
+          return [
+            dateStr,
+            timeStr,
+            pageTitle,
+            v.device || "Desktop",
+            v.referer || "Directo",
+            v.ip || "N/A",
+            v.userAgent || ""
+          ].map(field => `"${String(field).replace(/"/g, '""')}"`).join(",");
+        });
+
+        const csv = [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `visitas_ecoalfa_${new Date().toISOString().split("T")[0]}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showMessage("CSV exportado correctamente.", "success");
       }
 
       function renderPromoItems(items, listType = "promo") {
@@ -902,6 +1173,34 @@
         document.getElementById("add-store-url").addEventListener("click", addStoreUrl);
         document.getElementById("upload-facebook-video").addEventListener("click", uploadFacebookVideo);
 
+        // Eventos del tab de visitas
+        document.getElementById("refresh-visits")?.addEventListener("click", () => {
+          visitsPage = 1;
+          loadVisitsHistory();
+        });
+        document.getElementById("filter-page")?.addEventListener("change", () => {
+          visitsPage = 1;
+          loadVisitsHistory();
+        });
+        document.getElementById("filter-days")?.addEventListener("change", () => {
+          visitsPage = 1;
+          loadVisitsHistory();
+        });
+        document.getElementById("export-visits")?.addEventListener("click", exportVisitsToCSV);
+        document.getElementById("visits-prev")?.addEventListener("click", () => {
+          if (visitsPage > 1) {
+            visitsPage--;
+            renderVisitsTable(allVisits);
+          }
+        });
+        document.getElementById("visits-next")?.addEventListener("click", () => {
+          const maxPage = Math.ceil(allVisits.length / visitsPerPage);
+          if (visitsPage < maxPage) {
+            visitsPage++;
+            renderVisitsTable(allVisits);
+          }
+        });
+
         document.querySelectorAll(".admin-tab").forEach((tab) => {
           tab.addEventListener("click", () => {
             const target = tab.dataset.tab;
@@ -915,6 +1214,12 @@
               panel.classList.add("hidden");
             });
             document.getElementById(`tab-${target}`)?.classList.remove("hidden");
+
+            // Cargar historial de visitas al entrar al tab
+            if (target === "visitas") {
+              visitsPage = 1;
+              loadVisitsHistory();
+            }
           });
         });
 
