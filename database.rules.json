@@ -27,6 +27,10 @@
         ".read": true,
         ".write": "auth != null"
       }
+    },
+    "visitors": {
+      ".read": "auth != null",
+      ".write": true
     }
   }
 }

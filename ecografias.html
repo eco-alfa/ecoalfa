@@ -1209,7 +1209,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics.js";
     import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-    import { getDatabase, ref as dbRef, get, child } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+    import { getDatabase, ref as dbRef, get, set, child } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
   document.addEventListener("DOMContentLoaded", () => {
     const firebaseConfig = {
@@ -1462,6 +1462,21 @@
     }
 
 
+
+    // Presencia en vivo para el visor del admin
+    (function () {
+      const PAGE_KEY = "ecografias";
+      let vid = sessionStorage.getItem("eco_vid");
+      if (!vid) {
+        vid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        sessionStorage.setItem("eco_vid", vid);
+      }
+      const device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Móvil" : "Desktop";
+      const node = dbRef(rtdb, `visitors/${PAGE_KEY}_${vid}`);
+      const beat = () => set(node, { page: PAGE_KEY, ts: Date.now(), device });
+      beat();
+      setInterval(beat, 15000);
+    })();
     loadEcoVideos().catch((e) => console.warn('Error cargando videos de ecografías:', e));
   });
   </script>

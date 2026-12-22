@@ -416,6 +416,7 @@
                 <button data-tab="tienda" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Tienda</button>
                 <button data-tab="facebook" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Facebook Ads</button>
                 <button data-tab="eco" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Ecografías</button>
+                <button data-tab="visor" class="admin-tab px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">Visor</button>
               </div>
             </nav>
 
@@ -731,6 +732,21 @@
                 </div>
               </div>
 
+              <div id="tab-visor" class="admin-panel hidden">
+                <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+                  <div class="mb-4 flex items-center justify-between">
+                    <div>
+                      <h2 class="text-lg font-bold text-slate-900">Visitantes en línea</h2>
+                      <p class="text-sm text-slate-500">Se actualiza solo cada 10 segundos · landing.html y ecografias.html</p>
+                    </div>
+                    <div id="visor-count" class="text-sm font-bold text-emerald-700"></div>
+                  </div>
+                  <div id="visor-content" class="space-y-3">
+                    <p class="text-sm text-slate-500">Cargando…</p>
+                  </div>
+                </div>
+              </div>
+
               <div class="mt-6">
                 <button id="save-config" class="w-full rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white transition hover:bg-emerald-800">Guardar configuración</button>
                 <p id="admin-message" class="hidden rounded-xl px-4 py-3 text-sm"></p>
@@ -740,6 +756,52 @@
         `;
 
         bindAdminEvents();
+        startVisitorPolling();
+      }
+
+      let visitorsTimer = null;
+
+      function startVisitorPolling() {
+        if (visitorsTimer) return;
+        loadVisitors();
+        visitorsTimer = setInterval(loadVisitors, 10000);
+      }
+
+      async function loadVisitors() {
+        const container = document.getElementById("visor-content");
+        if (!container) return;
+        try {
+          const snap = await get(child(dbRef(rtdb), "visitors"));
+          const now = Date.now();
+          const active = snap.exists()
+            ? Object.values(snap.val()).filter((v) => v && v.ts && now - v.ts < 45000)
+            : [];
+          active.sort((a, b) => b.ts - a.ts);
+
+          const countEl = document.getElementById("visor-count");
+          if (countEl) countEl.textContent = `${active.length} en línea`;
+
+          if (!active.length) {
+            container.innerHTML = `<p class="text-sm text-slate-500">No hay visitantes activos en este momento.</p>`;
+            return;
+          }
+
+          const pageNames = { landing: "Landing", ecografias: "Ecografías" };
+          container.innerHTML = active.map((v) => {
+            const secs = Math.max(0, Math.round((now - v.ts) / 1000));
+            const when = secs < 5 ? "ahora mismo" : `hace ${secs}s`;
+            return `
+              <div class="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
+                <div>
+                  <span class="font-semibold text-slate-900">${pageNames[v.page] || v.page || "Página"}</span>
+                  <span class="ml-2 text-xs text-slate-500">${v.device || ""}</span>
+                </div>
+                <span class="text-xs font-semibold text-emerald-700">${when}</span>
+              </div>`;
+          }).join("");
+        } catch (e) {
+          console.warn("Error leyendo visitors:", e);
+        }
       }
 
       function renderPromoItems(items, listType = "promo") {
