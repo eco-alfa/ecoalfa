@@ -3247,6 +3247,51 @@
           console.warn("Error guardando visita en Firestore:", e);
         }
       })();
+
+      // Tracking de clicks en WhatsApp
+      window.trackWhatsAppClick = async function(buttonName, buttonContext = "") {
+        const vid = sessionStorage.getItem("eco_vid") || "unknown";
+        const clickData = {
+          page: "landing",
+          buttonName,
+          buttonContext,
+          timestamp: Date.now(),
+          vid,
+          device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Móvil" : "Desktop",
+          referer: document.referrer || ""
+        };
+
+        // Guardar en RTDB
+        const today = new Date().toISOString().slice(0, 10);
+        try {
+          await set(dbRef(rtdb, `whatsappClicks/${today}/${Date.now()}_${vid}`), clickData);
+        } catch (e) {
+          console.warn("Error guardando click en RTDB:", e);
+        }
+
+        // Guardar en Firestore
+        try {
+          const { addDoc, collection } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
+          await addDoc(collection(db, "whatsappClicks"), clickData);
+        } catch (e) {
+          console.warn("Error guardando click en Firestore:", e);
+        }
+      };
+
+      // Agregar listeners a los links de WhatsApp
+      document.addEventListener("DOMContentLoaded", () => {
+        const whatsappLinks = document.querySelectorAll('a[href^="https://wa.me/"]');
+        whatsappLinks.forEach(link => {
+          link.addEventListener("click", (e) => {
+            const buttonText = link.textContent.trim() || link.getAttribute("aria-label") || "WhatsApp";
+            const context = link.closest(".hero-actions") ? "hero" : 
+                          link.closest(".cta-actions") ? "cta" :
+                          link.closest(".store-grid") ? "store" :
+                          link.closest(".service-card") ? "services" : "other";
+            trackWhatsAppClick(buttonText, context);
+          });
+        });
+      });
     </script>
   </body>
 </html>
