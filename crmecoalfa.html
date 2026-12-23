@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EcoAlfa CRM Pro — Gestión Total</title>
+  <title>EcoAlfa CRM Pro — 100% Dinámico</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -25,13 +25,16 @@
             <span id="statusText">Conectando a Firebase...</span>
           </span>
         </div>
-        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Control de Agenda, Horarios por Ruta, Semáforo y Ventas Post</h1>
+        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Control de Agenda, Horarios, Paquetes y Ventas Post</h1>
         <p id="subtituloRuta" class="text-xs text-slate-500 mt-0.5">Selecciona un mes y una ruta/municipio para gestionar la agenda.</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="abrirModalAsesoras()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-3.5 py-2 rounded-xl transition">
           + Asesoras
+        </button>
+        <button onclick="abrirModalPaquetes()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+          + Paquetes y Precios
         </button>
         <button onclick="abrirModalRutas()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-3.5 py-2 rounded-xl transition">
           + Rutas y Horarios
@@ -243,13 +246,44 @@
     </div>
   </div>
 
-  <!-- MODAL: Gestionar Rutas y Horarios -->
+  <!-- MODAL: Gestionar Paquetes y Precios (100% Dinámico) -->
+  <div id="modalPaquetes" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Catálogo de Paquetes y Precios</h2>
+          <p class="text-xs text-slate-500">Agrega, edita precios o elimina cualquier servicio en tiempo real.</p>
+        </div>
+        <button onclick="cerrarModalPaquetes()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+
+      <form onsubmit="guardarPaquete(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4 space-y-2 text-sm">
+        <input type="hidden" id="pEditId">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input required id="pNombre" type="text" placeholder="Ej: ECOGRAFÍA TIROIDES" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 uppercase font-semibold bg-white">
+          <input required id="pPrecio" type="number" step="1000" min="0" placeholder="160000" class="border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white tabular-nums">
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" id="btnGuardarPaquete" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg text-xs">
+            + Agregar Paquete
+          </button>
+          <button type="button" id="btnCancelarPaquete" onclick="resetFormPaquete()" class="hidden px-3 py-2 text-slate-600 bg-white border border-slate-300 rounded-lg text-xs font-semibold">
+            Cancelar
+          </button>
+        </div>
+      </form>
+
+      <div class="overflow-y-auto flex-1 space-y-2 pr-1" id="listaPaquetesUI"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Gestionar Rutas y Horarios (100% Dinámico) -->
   <div id="modalRutas" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full p-6 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between mb-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Rutas, Sedes y Horarios Habilitados</h2>
-          <p class="text-xs text-slate-500">Define qué jornada e intervalos de agenda permite cada consultorio.</p>
+          <p class="text-xs text-slate-500">Agrega, edita o elimina cualquier municipio o brigada.</p>
         </div>
         <button onclick="cerrarModalRutas()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
@@ -300,13 +334,13 @@
     </div>
   </div>
 
-  <!-- MODAL: Gestionar Asesoras -->
+  <!-- MODAL: Gestionar Asesoras (100% Dinámico) -->
   <div id="modalAsesoras" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between mb-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Equipo de Asesoras</h2>
-          <p class="text-xs text-slate-500">Agrega nuevas asesoras o desactiva a quien ya no esté sin perder su historial.</p>
+          <p class="text-xs text-slate-500">Agrega, desactiva o elimina cualquier asesora del equipo.</p>
         </div>
         <button onclick="cerrarModalAsesoras()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
@@ -323,7 +357,7 @@
   <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBX5HXzcA8XMtTqD5GHdt3oUi1ZIt23DiE",
@@ -340,8 +374,10 @@
     const citasRef = collection(db, "citas_ecoalfa");
     const rutasRef = collection(db, "rutas_ecoalfa");
     const asesorasRef = collection(db, "asesoras_ecoalfa");
+    const paquetesRef = collection(db, "paquetes_ecoalfa");
 
-    const CATALOGO_PAQUETES = [
+    // Semillas iniciales (solo se guardan en Firebase si la colección está totalmente vacía por primera vez)
+    const SEMILLA_PAQUETES = [
       { nombre: "ABDOMEN", precio: 160000 },
       { nombre: "TRANSVAGINAL", precio: 160000 },
       { nombre: "PRÓSTATA", precio: 160000 },
@@ -355,24 +391,46 @@
       { nombre: "OTRO PAQUETE", precio: 0 }
     ];
 
-    const RUTAS_BASE = [
-      { id: "base-bga", nombre: "BUCARAMANGA", tipo: "ECO", direccion: "Carrera 28 # 14-33 Local 2 y 3, Edificio Elim, San Alonso", jornada: "completa", horaInicio: "07:00", horaFin: "17:00", intervalo: 30 },
-      { id: "base-flebo", nombre: "BUCARAMANGA", tipo: "FLEBO", direccion: "Carrera 28 # 14-33 Local 2 y 3, Edificio Elim, San Alonso", jornada: "completa", horaInicio: "07:00", horaFin: "17:00", intervalo: 30 },
-      { id: "base-barranca", nombre: "BARRANCABERMEJA", tipo: "BRIGADA", direccion: "Clínica San José, Cra 28 # 47-42, Barrio Palmira", jornada: "completa", horaInicio: "07:30", horaFin: "16:30", intervalo: 30 },
-      { id: "base-pasto", nombre: "PASTO", tipo: "BRIGADA", direccion: "Sede Brigada Pasto", jornada: "manana", horaInicio: "07:00", horaFin: "12:00", intervalo: 30 },
-      { id: "base-popayan", nombre: "POPAYÁN", tipo: "BRIGADA", direccion: "Sede Brigada Popayán", jornada: "completa", horaInicio: "08:00", horaFin: "16:00", intervalo: 30 }
+    const SEMILLA_RUTAS = [
+      { nombre: "BUCARAMANGA", tipo: "ECO", direccion: "Carrera 28 # 14-33 Local 2 y 3, Edificio Elim, San Alonso", jornada: "completa", horaInicio: "07:00", horaFin: "17:00", intervalo: 30 },
+      { nombre: "BUCARAMANGA", tipo: "FLEBO", direccion: "Carrera 28 # 14-33 Local 2 y 3, Edificio Elim, San Alonso", jornada: "completa", horaInicio: "07:00", horaFin: "17:00", intervalo: 30 },
+      { nombre: "BARRANCABERMEJA", tipo: "BRIGADA", direccion: "Clínica San José, Cra 28 # 47-42, Barrio Palmira", jornada: "completa", horaInicio: "07:30", horaFin: "16:30", intervalo: 30 },
+      { nombre: "PASTO", tipo: "BRIGADA", direccion: "Sede Brigada Pasto", jornada: "manana", horaInicio: "07:00", horaFin: "12:00", intervalo: 30 },
+      { nombre: "POPAYÁN", tipo: "BRIGADA", direccion: "Sede Brigada Popayán", jornada: "completa", horaInicio: "08:00", horaFin: "16:00", intervalo: 30 }
     ];
 
-    const ASESORAS_BASE = [
-      { id: "base-tati", nombre: "TATIANA", activa: true },
-      { id: "base-nata", nombre: "NATALY", activa: true },
-      { id: "base-xime", nombre: "XIMENA", activa: true },
-      { id: "base-mary", nombre: "MARY", activa: true }
+    const SEMILLA_ASESORAS = [
+      { nombre: "TATIANA", activa: true },
+      { nombre: "NATALY", activa: true },
+      { nombre: "XIMENA", activa: true },
+      { nombre: "MARY", activa: true }
     ];
+
+    async function inicializarSemillas() {
+      const [sp, sr, sa] = await Promise.all([
+        getDocs(paquetesRef),
+        getDocs(rutasRef),
+        getDocs(asesorasRef)
+      ]);
+      if (sp.empty && !localStorage.getItem("ecoalfa_seed_paq")) {
+        localStorage.setItem("ecoalfa_seed_paq", "1");
+        for (const p of SEMILLA_PAQUETES) await addDoc(paquetesRef, p);
+      }
+      if (sr.empty && !localStorage.getItem("ecoalfa_seed_rut")) {
+        localStorage.setItem("ecoalfa_seed_rut", "1");
+        for (const r of SEMILLA_RUTAS) await addDoc(rutasRef, r);
+      }
+      if (sa.empty && !localStorage.getItem("ecoalfa_seed_ase")) {
+        localStorage.setItem("ecoalfa_seed_ase", "1");
+        for (const a of SEMILLA_ASESORAS) await addDoc(asesorasRef, a);
+      }
+    }
+    inicializarSemillas();
 
     let citas = [];
-    let rutas = [...RUTAS_BASE];
-    let asesoras = [...ASESORAS_BASE];
+    let rutas = [];
+    let asesoras = [];
+    let paquetes = [];
 
     function obtenerEstadoColor(c) {
       if (c.estadoColor) return c.estadoColor;
@@ -389,18 +447,34 @@
     const hoy = new Date();
     document.getElementById("filtroMes").value = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
 
-    // Llenar catálogo de paquetes
-    const fPaquete = document.getElementById("fPaquete");
-    CATALOGO_PAQUETES.forEach(p => {
-      const opt = document.createElement("option");
-      opt.value = p.nombre;
-      opt.textContent = p.precio > 0 ? `${p.nombre} — $${p.precio.toLocaleString("es-CO")}` : p.nombre;
-      fPaquete.appendChild(opt);
-    });
+    function poblarPaquetes() {
+      const fPaquete = document.getElementById("fPaquete");
+      const valActual = fPaquete.value;
+      fPaquete.innerHTML = paquetes.map(p =>
+        `<option value="${p.nombre}">${p.precio > 0 ? `${p.nombre} — $${Number(p.precio).toLocaleString("es-CO")}` : p.nombre}</option>`
+      ).join("");
+      if ([...fPaquete.options].some(o => o.value === valActual)) fPaquete.value = valActual;
+
+      document.getElementById("listaPaquetesUI").innerHTML = paquetes.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-4">No hay paquetes registrados. Agrega uno arriba.</p>`
+        : paquetes.map(p => `
+          <div class="flex items-center justify-between border border-slate-200 rounded-xl p-2.5 bg-white">
+            <div>
+              <span class="text-xs font-extrabold text-slate-900">${p.nombre}</span>
+              <span class="ml-2 text-xs font-bold text-emerald-700 tabular-nums">$${Number(p.precio || 0).toLocaleString("es-CO")}</span>
+            </div>
+            <div class="space-x-2">
+              <button onclick="editarPaquete('${p.id}')" class="text-[11px] font-semibold text-blue-600 hover:underline">Editar</button>
+              <button onclick="eliminarPaquete('${p.id}')" class="text-[11px] font-semibold text-rose-500 hover:underline">Eliminar</button>
+            </div>
+          </div>
+        `).join("");
+    }
 
     window.autoCompletarValor = () => {
-      const sel = CATALOGO_PAQUETES.find(p => p.nombre === fPaquete.value);
-      if (sel && sel.precio > 0) document.getElementById("fValor").value = sel.precio;
+      const fPaquete = document.getElementById("fPaquete");
+      const sel = paquetes.find(p => p.nombre === fPaquete.value);
+      if (sel) document.getElementById("fValor").value = Number(sel.precio || 0);
     };
 
     window.ajustarRangoPorJornada = () => {
@@ -445,7 +519,7 @@
       const rutaLabel = document.getElementById("fRuta").value;
       const fechaSel = document.getElementById("fFecha").value;
       const editId = document.getElementById("editId").value;
-      const info = rutas.find(r => `${r.tipo} ${r.nombre}` === rutaLabel) || RUTAS_BASE[0];
+      const info = rutas.find(r => `${r.tipo} ${r.nombre}` === rutaLabel) || { horaInicio: "07:00", horaFin: "17:00", intervalo: 30, jornada: "completa" };
       const fHora = document.getElementById("fHora");
 
       const horas = generarHoras(info.horaInicio, info.horaFin, info.intervalo);
@@ -488,24 +562,23 @@
         asesoras.map(a => `<option value="${a.nombre}">${a.nombre}${a.activa === false ? " (Inactiva)" : ""}</option>`).join("");
       if ([...filtroAsesor.options].some(o => o.value === valFiltro)) filtroAsesor.value = valFiltro;
 
-      document.getElementById("listaAsesorasUI").innerHTML = asesoras.map(a => `
-        <div class="flex items-center justify-between border border-slate-200 rounded-xl p-2.5 bg-white">
-          <div>
-            <span class="text-xs font-extrabold ${a.activa === false ? 'text-slate-400 line-through' : 'text-slate-900'}">${a.nombre}</span>
-            <span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${a.activa === false ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700'}">
-              ${a.activa === false ? "Inactiva" : "Activa"}
-            </span>
-          </div>
-          ${a.id.startsWith("base-") ? `<span class="text-[10px] text-slate-400 font-semibold">BASE</span>` : `
+      document.getElementById("listaAsesorasUI").innerHTML = asesoras.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-4">No hay asesoras registradas. Agrega una arriba.</p>`
+        : asesoras.map(a => `
+          <div class="flex items-center justify-between border border-slate-200 rounded-xl p-2.5 bg-white">
+            <div>
+              <span class="text-xs font-extrabold ${a.activa === false ? 'text-slate-400 line-through' : 'text-slate-900'}">${a.nombre}</span>
+              <span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${a.activa === false ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700'}">
+                ${a.activa === false ? "Inactiva" : "Activa"}
+              </span>
+            </div>
             <div class="space-x-2">
               <button onclick="toggleAsesora('${a.id}', ${a.activa === false})" class="text-[11px] font-semibold text-blue-600 hover:underline">${a.activa === false ? "Reactivar" : "Desactivar"}</button>
-              <button onclick="eliminarAsesora('${a.id}')" class="text-[11px] font-semibold text-rose-500 hover:underline">Borrar</button>
+              <button onclick="eliminarAsesora('${a.id}')" class="text-[11px] font-semibold text-rose-500 hover:underline">Eliminar</button>
             </div>
-          `}
-        </div>
-      `).join("");
+          </div>
+        `).join("");
     }
-    poblarAsesoras();
 
     function poblarRutas() {
       const filtroRuta = document.getElementById("filtroRuta");
@@ -522,35 +595,40 @@
       });
       if ([...filtroRuta.options].some(o => o.value === valActual)) filtroRuta.value = valActual;
 
-      document.getElementById("listaRutasUI").innerHTML = rutas.map(r => {
-        const txtJ = r.jornada === "manana" ? "Solo Mañana" : r.jornada === "tarde" ? "Solo Tarde" : "Completa";
-        return `
-          <div class="flex items-center justify-between border border-slate-200 rounded-xl p-2.5 bg-white">
-            <div>
-              <div class="text-xs font-extrabold text-slate-900">${r.tipo} ${r.nombre}
-                <span class="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${txtJ}: ${formatearHora12(r.horaInicio)}–${formatearHora12(r.horaFin)}</span>
+      document.getElementById("listaRutasUI").innerHTML = rutas.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-4">No hay rutas registradas. Agrega una arriba.</p>`
+        : rutas.map(r => {
+          const txtJ = r.jornada === "manana" ? "Solo Mañana" : r.jornada === "tarde" ? "Solo Tarde" : "Completa";
+          return `
+            <div class="flex items-center justify-between border border-slate-200 rounded-xl p-2.5 bg-white">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900">${r.tipo} ${r.nombre}
+                  <span class="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${txtJ}: ${formatearHora12(r.horaInicio)}–${formatearHora12(r.horaFin)}</span>
+                </div>
+                <div class="text-[11px] text-slate-500">${r.direccion || "Sin dirección"}</div>
               </div>
-              <div class="text-[11px] text-slate-500">${r.direccion || "Sin dirección"}</div>
+              <button onclick="eliminarRuta('${r.id}')" class="text-xs text-rose-500 hover:underline font-medium">Eliminar</button>
             </div>
-            ${r.id.startsWith("base-") ? `<span class="text-[10px] text-slate-400 font-semibold">BASE</span>` : `<button onclick="eliminarRuta('${r.id}')" class="text-xs text-rose-500 hover:underline font-medium">Quitar</button>`}
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
     }
-    poblarRutas();
 
-    // Listeners en vivo
+    // Listeners en tiempo real desde Firebase
+    onSnapshot(paquetesRef, (snap) => {
+      paquetes = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
+      poblarPaquetes();
+    });
+
     onSnapshot(asesorasRef, (snap) => {
-      const custom = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      asesoras = [...ASESORAS_BASE, ...custom];
+      asesoras = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
       poblarAsesoras();
       renderizar();
     });
 
     onSnapshot(rutasRef, (snap) => {
-      const custom = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      rutas = [...RUTAS_BASE, ...custom];
+      rutas = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => `${a.tipo} ${a.nombre}`.localeCompare(`${b.tipo} ${b.nombre}`));
       poblarRutas();
+      renderizar();
     });
 
     const qCitas = query(citasRef, orderBy("fecha", "asc"));
@@ -736,7 +814,7 @@
       document.getElementById("fFecha").value = c.fecha || "";
       document.getElementById("fPaciente").value = c.paciente || "";
       document.getElementById("fTel").value = c.tel || "";
-      document.getElementById("fPaquete").value = c.paquete || "ABDOMEN";
+      document.getElementById("fPaquete").value = c.paquete || "";
       document.getElementById("fValor").value = c.valor || 0;
       document.getElementById("fValorPost").value = c.valorPost || 0;
       document.getElementById("fEstadoColor").value = obtenerEstadoColor(c);
@@ -778,6 +856,52 @@
       if (confirm("¿Seguro que deseas eliminar esta cita?")) await deleteDoc(doc(db, "citas_ecoalfa", id));
     };
 
+    // Modales de Paquetes
+    window.abrirModalPaquetes = () => {
+      resetFormPaquete();
+      document.getElementById("modalPaquetes").classList.remove("hidden");
+      document.getElementById("modalPaquetes").classList.add("flex");
+    };
+    window.cerrarModalPaquetes = () => {
+      document.getElementById("modalPaquetes").classList.add("hidden");
+      document.getElementById("modalPaquetes").classList.remove("flex");
+    };
+    window.resetFormPaquete = () => {
+      document.getElementById("pEditId").value = "";
+      document.getElementById("pNombre").value = "";
+      document.getElementById("pPrecio").value = "";
+      document.getElementById("btnGuardarPaquete").textContent = "+ Agregar Paquete";
+      document.getElementById("btnCancelarPaquete").classList.add("hidden");
+    };
+    window.editarPaquete = (id) => {
+      const p = paquetes.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("pEditId").value = p.id;
+      document.getElementById("pNombre").value = p.nombre;
+      document.getElementById("pPrecio").value = p.precio;
+      document.getElementById("btnGuardarPaquete").textContent = "Guardar Cambios";
+      document.getElementById("btnCancelarPaquete").classList.remove("hidden");
+    };
+    window.guardarPaquete = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("pEditId").value;
+      const payload = {
+        nombre: document.getElementById("pNombre").value.trim().toUpperCase(),
+        precio: Number(document.getElementById("pPrecio").value || 0)
+      };
+      if (id) {
+        await updateDoc(doc(db, "paquetes_ecoalfa", id), payload);
+      } else {
+        await addDoc(paquetesRef, payload);
+      }
+      resetFormPaquete();
+    };
+    window.eliminarPaquete = async (id) => {
+      if (confirm("¿Seguro que deseas eliminar este paquete del catálogo?")) {
+        await deleteDoc(doc(db, "paquetes_ecoalfa", id));
+      }
+    };
+
     // Modales de Rutas
     window.abrirModalRutas = () => {
       document.getElementById("modalRutas").classList.remove("hidden");
@@ -802,7 +926,7 @@
       document.getElementById("rDireccion").value = "";
     };
     window.eliminarRuta = async (id) => {
-      if (confirm("¿Quitar esta ruta de la lista?")) await deleteDoc(doc(db, "rutas_ecoalfa", id));
+      if (confirm("¿Seguro que deseas eliminar esta ruta?")) await deleteDoc(doc(db, "rutas_ecoalfa", id));
     };
 
     // Modales de Asesoras
@@ -826,7 +950,7 @@
       await updateDoc(doc(db, "asesoras_ecoalfa", id), { activa: estado });
     };
     window.eliminarAsesora = async (id) => {
-      if (confirm("¿Seguro que deseas borrar esta asesora?")) await deleteDoc(doc(db, "asesoras_ecoalfa", id));
+      if (confirm("¿Seguro que deseas eliminar esta asesora?")) await deleteDoc(doc(db, "asesoras_ecoalfa", id));
     };
 
     window.exportarCSV = () => {
