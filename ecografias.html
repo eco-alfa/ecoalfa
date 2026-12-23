@@ -396,6 +396,7 @@
       background: #0F172A;
       margin-bottom: 14px;
       border: 1px solid var(--border);
+      box-shadow: 0 0 0 4px rgba(0, 136, 209, 0.4), 0 8px 24px rgba(0, 136, 209, 0.2);
     }
     .video-wrap video,
     .video-wrap iframe {
@@ -444,6 +445,49 @@
       letter-spacing: 0.4px;
       text-transform: uppercase;
       backdrop-filter: blur(4px);
+    }
+    .video-play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 136, 209, 0.9);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 136, 209, 0.5);
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+    .video-play-btn:hover {
+      background: rgba(0, 136, 209, 1);
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+    .video-play-btn::after {
+      content: "▶";
+      margin-left: 4px;
+    }
+    .video-play-label {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 136, 209, 0.9);
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0, 136, 209, 0.3);
     }
 
     .eco-carousel {
@@ -657,6 +701,10 @@
       border: 2px solid var(--blue);
     }
     .btn-outline:hover { background: #F0F9FF; }
+    .btn .whatsapp-icon {
+      width: 20px;
+      height: 20px;
+    }
 
     /* Testimonials */
     .testimonials {
@@ -832,28 +880,44 @@
       justify-content: space-between;
       gap: 12px;
       width: 100%;
-      background: #FFFFFF;
-      border: 2px solid var(--border);
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+      border: 2px solid rgba(0, 136, 209, 0.55);
       border-radius: 18px;
       padding: 16px 18px;
       text-align: left;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 0 0 4px rgba(0, 136, 209, 0.18), 0 8px 24px rgba(0, 136, 209, 0.22);
       transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
     }
     .pick-btn:hover, .pick-btn:focus-visible {
-      border-color: var(--green);
-      box-shadow: 0 6px 20px rgba(57, 169, 29, 0.14);
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 4px rgba(0, 136, 209, 0.3), 0 10px 28px rgba(0, 136, 209, 0.32);
       outline: none;
       transform: translateY(-1px);
     }
     .pick-btn .pk-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .pick-btn .pk-name { font-size: 1.08rem; font-weight: 800; color: #0F172A; }
-    .pick-btn .pk-desc { font-size: 0.8rem; color: var(--muted); }
+    .pick-btn .pk-name { font-size: 1.08rem; font-weight: 800; color: #FFFFFF; }
+    .pick-btn .pk-desc { font-size: 0.8rem; color: #BFDBFE; }
+    .pick-btn .pk-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #BAE6FD;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 4px 10px;
+      width: fit-content;
+    }
+    .pick-btn .pk-hint::before { content: "▶"; font-size: 0.6rem; }
     .pick-btn .pk-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-    .pick-btn .pk-price { font-size: 0.95rem; font-weight: 800; color: var(--green); white-space: nowrap; }
-    .pick-btn .pk-arrow { font-size: 1.4rem; color: var(--muted); line-height: 1; transition: transform 0.2s ease; }
-    .pick-btn:hover .pk-arrow { transform: translateX(3px); color: var(--green); }
+    .pick-btn .pk-price { font-size: 0.95rem; font-weight: 800; color: #4ADE80; white-space: nowrap; }
+    .pick-btn .pk-arrow { font-size: 1.4rem; color: #7DD3FC; line-height: 1; transition: transform 0.2s ease; }
+    .pick-btn:hover .pk-arrow { transform: translateX(3px); color: #BAE6FD; }
     .pick-note {
       margin-top: 12px;
       text-align: center;
@@ -924,6 +988,7 @@
         <span class="pk-text">
           <span class="pk-name">Ecografía Abdominal Total</span>
           <span class="pk-desc">Hígado, riñones, vesícula y colon</span>
+          <span class="pk-hint">Click para ver contenido</span>
         </span>
         <span class="pk-side">
           <span class="pk-price">$160.000</span>
@@ -934,6 +999,7 @@
         <span class="pk-text">
           <span class="pk-name">Ecografía Transvaginal</span>
           <span class="pk-desc">Estudio ginecológico rápido y seguro</span>
+          <span class="pk-hint">Click para ver contenido</span>
         </span>
         <span class="pk-side">
           <span class="pk-price">desde $130.000</span>
@@ -944,6 +1010,7 @@
         <span class="pk-text">
           <span class="pk-name">Ecografía de Próstata</span>
           <span class="pk-desc">Chequeo prostático con privacidad</span>
+          <span class="pk-hint">Click para ver contenido</span>
         </span>
         <span class="pk-side">
           <span class="pk-price">desde $130.000</span>
@@ -996,6 +1063,7 @@
 
       <div class="btn-group">
         <button class="btn btn-green" onclick="agendar('abdominal', 'Abdomen Total $160.000', 160000)">
+          <svg class="whatsapp-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           Agendar Abdomen Total ($160.000)
         </button>
       </div>
@@ -1046,9 +1114,11 @@
 
       <div class="btn-group">
         <button class="btn btn-green" onclick="agendar('prostata', 'Combo Próstata $160.000', 160000)">
+          <svg class="whatsapp-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           Combo Próstata ($160.000)
         </button>
         <button class="btn btn-outline" onclick="agendar('prostata', 'Agendar Próstata $130.000', 130000)">
+          <svg class="whatsapp-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           Agendar Próstata ($130.000)
         </button>
       </div>
@@ -1099,9 +1169,11 @@
 
       <div class="btn-group">
         <button class="btn btn-green" onclick="agendar('transvaginal', 'Combo Transvaginal $160.000', 160000)">
+          <svg class="whatsapp-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           Combo Transvaginal ($160.000)
         </button>
         <button class="btn btn-outline" onclick="agendar('transvaginal', 'Agendar Transvaginal $130.000', 130000)">
+          <svg class="whatsapp-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           Agendar Transvaginal ($130.000)
         </button>
       </div>
@@ -1228,9 +1300,15 @@
     const db = getFirestore(app);
     const rtdb = getDatabase(app);
 
+    const COLOMBIA_TIME_ZONE = "America/Bogota";
+    function todayKeyCO() {
+      return new Date().toLocaleDateString("en-CA", { timeZone: COLOMBIA_TIME_ZONE });
+    }
+
     // Rotación automática diaria de los 3 números de WhatsApp
     const numeros = ["573046403909", "573046403784", "573180647832"];
-    const diaDelAno = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+    const [anioCO, mesCO, diaCO] = todayKeyCO().split("-").map(Number);
+    const diaDelAno = Math.floor((Date.UTC(anioCO, mesCO - 1, diaCO) - Date.UTC(anioCO, 0, 1)) / 86400000) + 1;
 
     const asignacionHoy = {
       prostata:     numeros[(diaDelAno + 0) % 3],
@@ -1285,7 +1363,7 @@
       // 4. Redirección al WhatsApp asignado hoy para esa ecografía
       const telefono = asignacionHoy[tipo];
       const nombreEco = NOMBRES_ECO[tipo] || tipo;
-      const mensaje = `Hola Ecoalfa, vengo de la página web. Quiero agendar mi Ecografía ${nombreEco} (${plan}) en Bucaramanga.`;
+      const mensaje = `Hola Ecoalfa, me gustaría tener más información acerca de la ecografía ${nombreEco} (${plan}) en Bucaramanga.`;
       const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
       const win = window.open(url, '_blank');
       if (!win) {
@@ -1324,7 +1402,6 @@
     });
 
     function openEcoPanel(tipo, scroll) {
-      console.log("openEcoPanel", tipo, scroll);
       document.querySelectorAll('.eco-panel').forEach((panel) => {
         if (panel.id === `eco-${tipo}`) {
           panel.classList.add('open');
@@ -1359,6 +1436,11 @@
         iframe.allowFullscreen = true;
         iframe.loading = 'lazy';
         iframe.title = 'Video de la ecografía';
+        iframe.style.opacity = '0';
+        iframe.style.transition = 'opacity 0.3s ease';
+        iframe.addEventListener('load', () => {
+          iframe.style.opacity = '1';
+        });
         return iframe;
       }
       const video = document.createElement('video');
@@ -1372,7 +1454,10 @@
         empty.className = 'video-empty';
         empty.innerHTML = '<div class="play-icon">▶</div><span>No se puede reproducir este video</span>';
         video.style.display = 'none';
-        video.parentElement.appendChild(empty);
+        const container = video.parentElement;
+        container?.querySelector('.video-play-btn')?.remove();
+        container?.querySelector('.video-play-label')?.remove();
+        container?.appendChild(empty);
       }, { once: true });
       return video;
     }
@@ -1399,7 +1484,40 @@
         badge.className = 'video-badge';
         badge.textContent = list.length > 1 ? `Cómo se realiza · ${idx + 1}/${list.length}` : 'Cómo se realiza';
         slide.appendChild(badge);
-        slide.appendChild(mediaElFor(item));
+        
+        // Contenedor para el video y el botón de play
+        const mediaContainer = document.createElement('div');
+        mediaContainer.style.position = 'relative';
+        mediaContainer.style.width = '100%';
+        mediaContainer.style.height = '100%';
+        
+        const mediaEl = mediaElFor(item);
+        mediaContainer.appendChild(mediaEl);
+        
+        // Botón de play central
+        const playBtn = document.createElement('button');
+        playBtn.className = 'video-play-btn';
+        playBtn.setAttribute('aria-label', 'Ver video');
+        playBtn.addEventListener('click', () => {
+          mediaContainer.dataset.started = '1';
+          if (mediaEl.tagName === 'VIDEO') {
+            mediaEl.play();
+          }
+          playBtn.style.display = 'none';
+          if (playLabel && playLabel.parentNode) {
+            playLabel.remove();
+          }
+          mediaEl.style.opacity = '1';
+        });
+        
+        // Etiqueta "Ver contenido"
+        const playLabel = document.createElement('div');
+        playLabel.className = 'video-play-label';
+        playLabel.textContent = 'Ver contenido';
+        
+        mediaContainer.appendChild(playBtn);
+        mediaContainer.appendChild(playLabel);
+        slide.appendChild(mediaContainer);
         carousel.appendChild(slide);
       });
       wrap.appendChild(carousel);
@@ -1427,6 +1545,23 @@
       wrap.querySelectorAll('video').forEach((v) => {
         v.addEventListener('play', () => {
           wrap.querySelectorAll('video').forEach((o) => { if (o !== v) o.pause(); });
+          const container = v.parentElement;
+          if (container) {
+            container.dataset.started = '1';
+            const btn = container.querySelector('.video-play-btn');
+            const label = container.querySelector('.video-play-label');
+            if (btn) btn.style.display = 'none';
+            if (label) label.remove();
+          }
+        });
+        v.addEventListener('loadeddata', () => {
+          // Mostrar el botón de play cuando el video esté cargado
+          const container = v.parentElement;
+          if (container.dataset.started) return;
+          const btn = container.querySelector('.video-play-btn');
+          const label = container.querySelector('.video-play-label');
+          if (btn) btn.style.display = 'flex';
+          if (label && !label.parentNode) container.appendChild(label);
         });
       });
     }
@@ -1527,7 +1662,7 @@
         };
 
         // Guardar en RTDB (visits diarias por fecha)
-        const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+        const today = todayKeyCO(); // YYYY-MM-DD (America/Bogota)
         try {
           await set(dbRef(rtdb, `visits/${today}/${vid}`), visitData);
         } catch (e) {
@@ -1557,7 +1692,7 @@
         };
 
         // Guardar en RTDB
-        const today = new Date().toISOString().slice(0, 10);
+        const today = todayKeyCO();
         try {
           await set(dbRef(rtdb, `whatsappClicks/${today}/${Date.now()}_${vid}`), clickData);
         } catch (e) {

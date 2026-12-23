@@ -2294,6 +2294,11 @@
       const db = getFirestore(app);
       const rtdb = getDatabase(app);
 
+      const COLOMBIA_TIME_ZONE = "America/Bogota";
+      function todayKeyCO() {
+        return new Date().toLocaleDateString("en-CA", { timeZone: COLOMBIA_TIME_ZONE });
+      }
+
       const DEFAULT_CONFIG = {
         companyName: "Ecoalfa",
         slogan: "su salud es lo más importante",
@@ -3232,7 +3237,7 @@
         };
 
         // Guardar en RTDB (visits diarias por fecha)
-        const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+        const today = todayKeyCO(); // YYYY-MM-DD (America/Bogota)
         try {
           await set(dbRef(rtdb, `visits/${today}/${vid}`), visitData);
         } catch (e) {
@@ -3262,7 +3267,7 @@
         };
 
         // Guardar en RTDB
-        const today = new Date().toISOString().slice(0, 10);
+        const today = todayKeyCO();
         try {
           await set(dbRef(rtdb, `whatsappClicks/${today}/${Date.now()}_${vid}`), clickData);
         } catch (e) {
