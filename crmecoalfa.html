@@ -3,128 +3,179 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CRM EcoAlfa - Firebase Realtime</title>
+  <title>EcoAlfa CRM Pro — Semáforo & Brigadas</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>body { font-family: 'Inter', sans-serif; }</style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
-  <div class="max-w-7xl mx-auto px-4 py-6">
-    
-    <!-- Header -->
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  <div class="max-w-[1460px] mx-auto px-4 py-5">
+
+    <!-- Header Principal -->
+    <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div>
-        <div class="flex items-center gap-2 mb-1">
-          <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="bg-slate-900 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full tracking-wide">ECOALFA CRM</span>
+          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
             <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="statusText">Conectando...</span>
+            <span id="statusText">Conectando a Firebase...</span>
           </span>
-          <span class="text-slate-400 text-sm">ecoalfa-crm · Multi-sede</span>
         </div>
-        <h1 class="text-xl font-bold text-slate-900">EcoAlfa CRM & Agenda</h1>
+        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Control de Agenda, Brigadas y Semáforo de Asistencia</h1>
+        <p id="subtituloRuta" class="text-xs text-slate-500 mt-0.5">Selecciona un mes y una ruta/municipio para gestionar la agenda.</p>
       </div>
-      <div class="flex gap-2">
-        <button onclick="abrirModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm transition">
-          + Nuevo Paciente / Cita
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="abrirModalRutas()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+          + Rutas / Brigadas
+        </button>
+        <button onclick="exportarCSV()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+          Exportar CSV
+        </button>
+        <button onclick="abrirModalCita()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+          + Nueva Cita
         </button>
       </div>
-    </div>
+    </header>
+
+    <!-- Selector de Mes y Filtros -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Mes de Gestión</label>
+        <input type="month" id="filtroMes" onchange="renderizar()"
+               class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+      </div>
+      <div class="lg:col-span-2">
+        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Ruta / Municipio (Sede Fija o Brigada)</label>
+        <select id="filtroRuta" onchange="renderizar()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <option value="TODAS">Todas las rutas del mes</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Asesora</label>
+        <select id="filtroAsesor" onchange="renderizar()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <option value="TODAS">Todas</option>
+          <option value="TATIANA">TATIANA</option>
+          <option value="NATALY">NATALY</option>
+          <option value="XIMENA">XIMENA</option>
+          <option value="MARY">MARY</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Color / Estado</label>
+        <select id="filtroColor" onchange="renderizar()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <option value="TODOS">Todos los colores</option>
+          <option value="agendado">⚪ Agendado (Sin confirmar)</option>
+          <option value="amarillo">🟡 Confirmado (1 día antes)</option>
+          <option value="verde">🟢 Asistió / Compró</option>
+          <option value="rojo">🔴 No asistió</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Buscar</label>
+        <input type="text" id="buscador" onkeyup="renderizar()" placeholder="Paciente, tel, @IG..."
+               class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+      </div>
+    </section>
+
+    <!-- Leyenda visual rápida del semáforo -->
+    <section class="flex flex-wrap items-center gap-3 mb-4 text-xs font-semibold text-slate-600 px-1">
+      <span class="uppercase text-[10px] font-extrabold text-slate-400 tracking-wider">Semáforo de filas:</span>
+      <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-full">
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Agendado (7–8 días antes)
+      </span>
+      <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-full">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amarillo: Confirmado (1 día antes)
+      </span>
+      <span class="inline-flex items-center gap-1.5 bg-emerald-100 border border-emerald-300 text-emerald-900 px-2.5 py-1 rounded-full">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Verde: Sí asistió / Compró
+      </span>
+      <span class="inline-flex items-center gap-1.5 bg-rose-100 border border-rose-300 text-rose-900 px-2.5 py-1 rounded-full">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Rojo: No asistió
+      </span>
+    </section>
 
     <!-- KPIs -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase">Leads / Citas</p>
-        <p id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+    <section class="grid grid-cols-2 lg:grid-cols-6 gap-3 mb-5">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <p class="text-[11px] font-bold text-slate-400 uppercase">Agendados</p>
+        <p id="kpiTotal" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</p>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase">Cerrados (Compró)</p>
-        <p id="kpiCompraron" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+      <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 shadow-sm">
+        <p class="text-[11px] font-bold text-amber-700 uppercase">Confirmados</p>
+        <p id="kpiAmarillo" class="text-2xl font-extrabold text-amber-800 mt-1 tabular-nums">0</p>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase">Conversión</p>
-        <p id="kpiTasa" class="text-2xl font-bold text-blue-600 mt-1">0%</p>
+      <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 shadow-sm">
+        <p class="text-[11px] font-bold text-emerald-700 uppercase">Asistieron</p>
+        <p id="kpiVerde" class="text-2xl font-extrabold text-emerald-800 mt-1 tabular-nums">0</p>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase">Ventas Reales (COP)</p>
-        <p id="kpiValor" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
+      <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200 shadow-sm">
+        <p class="text-[11px] font-bold text-rose-700 uppercase">No Asistieron</p>
+        <p id="kpiRojo" class="text-2xl font-extrabold text-rose-800 mt-1 tabular-nums">0</p>
       </div>
-    </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <p class="text-[11px] font-bold text-indigo-600 uppercase">Compra Post</p>
+        <p id="kpiPost" class="text-2xl font-extrabold text-indigo-700 mt-1 tabular-nums">0</p>
+      </div>
+      <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm">
+        <p class="text-[11px] font-bold text-slate-400 uppercase">Ventas Reales (COP)</p>
+        <p id="kpiValor" class="text-2xl font-extrabold text-emerald-400 mt-1 tabular-nums">$0</p>
+      </div>
+    </section>
 
-    <!-- Filtros -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 mb-4 flex flex-col md:flex-row gap-3">
-      <input type="text" id="buscador" onkeyup="renderizar()" placeholder="Buscar paciente, teléfono, paquete o IG..." 
-             class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-      
-      <select id="filtroSede" onchange="renderizar()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-        <option value="TODAS">Todas las sedes</option>
-        <option value="ECO BUCARAMANGA">ECO Bucaramanga</option>
-        <option value="FLEBO BUCARAMANGA">FLEBO Bucaramanga</option>
-        <option value="BARRANCA">Barrancabermeja</option>
-        <option value="PASTO">Pasto</option>
-        <option value="POPAYAN">Popayán</option>
-      </select>
+    <!-- Resumen por Asesora -->
+    <section id="resumenAsesoras" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5"></section>
 
-      <select id="filtroAsesor" onchange="renderizar()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-        <option value="TODAS">Todas las asesoras</option>
-        <option value="TATIANA">Tatiana</option>
-        <option value="NATALY">Nataly</option>
-        <option value="XIMENA">Ximena</option>
-        <option value="MARY">Mary</option>
-      </select>
-
-      <select id="filtroEstado" onchange="renderizar()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-        <option value="TODOS">Todos los estados</option>
-        <option value="Agendado">Agendado</option>
-        <option value="Confirmado">Confirmado</option>
-        <option value="Compró">Compró</option>
-        <option value="Seguimiento">Seguimiento</option>
-        <option value="No asistió">No asistió</option>
-      </select>
-    </div>
-
-    <!-- Tabla CRM -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <!-- Tabla Principal con Pintado de Filas -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
-              <th class="py-3 px-4">Sede / Fecha</th>
-              <th class="py-3 px-3">Estado CRM</th>
-              <th class="py-3 px-3">Asesor</th>
-              <th class="py-3 px-4">Paciente</th>
-              <th class="py-3 px-3">Contacto</th>
-              <th class="py-3 px-4">Paquete</th>
-              <th class="py-3 px-3 text-right">Valor</th>
-              <th class="py-3 px-4">Observaciones</th>
-              <th class="py-3 px-3 text-center">Acción</th>
+            <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
+              <th class="py-3.5 px-3">Fecha / Ruta</th>
+              <th class="py-3.5 px-2">Hora</th>
+              <th class="py-3.5 px-3 text-center">Pintar Fila (Estado)</th>
+              <th class="py-3.5 px-3">Asesor</th>
+              <th class="py-3.5 px-3">Paciente</th>
+              <th class="py-3.5 px-2 text-center">Compra Post</th>
+              <th class="py-3.5 px-3">Teléfono / IG</th>
+              <th class="py-3.5 px-3">Paquete</th>
+              <th class="py-3.5 px-3 text-right">Valor (COP)</th>
+              <th class="py-3.5 px-3">Observaciones</th>
+              <th class="py-3.5 px-3 text-center">Acción</th>
             </tr>
           </thead>
           <tbody id="tablaBody" class="divide-y divide-slate-200 text-sm"></tbody>
         </table>
       </div>
-    </div>
+      <div id="emptyState" class="hidden py-12 text-center text-slate-400 text-sm">
+        No hay citas registradas para este mes y filtros. Haz clic en <strong>+ Nueva Cita</strong> para empezar.
+      </div>
+    </section>
   </div>
 
-  <!-- Modal Nuevo Registro -->
-  <div id="modalCita" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
-      <h2 class="text-lg font-bold text-slate-900 mb-4">Registrar en CRM</h2>
-      <form id="formCita" onsubmit="guardarEnFirebase(event)" class="space-y-3 text-sm">
-        <div class="grid grid-cols-2 gap-3">
+  <!-- MODAL: Nueva / Editar Cita -->
+  <div id="modalCita" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="tituloModalCita" class="text-lg font-extrabold text-slate-900">Registrar Nueva Cita</h2>
+        <button onclick="cerrarModalCita()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form id="formCita" onsubmit="guardarCita(event)" class="space-y-3.5 text-sm">
+        <input type="hidden" id="editId">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-600 mb-1">Sede</label>
-            <select id="fSede" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
-              <option value="ECO BUCARAMANGA">ECO BUCARAMANGA</option>
-              <option value="FLEBO BUCARAMANGA">FLEBO BUCARAMANGA</option>
-              <option value="BARRANCA">BARRANCA</option>
-              <option value="PASTO">PASTO</option>
-              <option value="POPAYAN">POPAYAN</option>
-            </select>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ruta / Municipio *</label>
+            <select required id="fRuta" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium"></select>
           </div>
           <div>
-            <label class="block text-slate-600 mb-1">Asesora</label>
-            <select id="fAsesor" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Asesor *</label>
+            <select required id="fAsesor" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
               <option value="TATIANA">TATIANA</option>
               <option value="NATALY">NATALY</option>
               <option value="XIMENA">XIMENA</option>
@@ -132,58 +183,98 @@
             </select>
           </div>
         </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-600 mb-1">Fecha</label>
-            <input required id="fFecha" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Fecha *</label>
+            <input required id="fFecha" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2">
           </div>
           <div>
-            <label class="block text-slate-600 mb-1">Hora</label>
-            <input required id="fHora" type="text" placeholder="Ej: 10:00 AM" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Hora *</label>
+            <input required id="fHora" type="time" class="w-full border border-slate-300 rounded-xl px-3 py-2">
           </div>
         </div>
+
         <div>
-          <label class="block text-slate-600 mb-1">Nombre del Paciente</label>
-          <input required id="fPaciente" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nombre Completo del Paciente *</label>
+          <input required id="fPaciente" type="text" placeholder="Ej: CRISPIN TOLOZA" class="w-full border border-slate-300 rounded-xl px-3 py-2 uppercase">
         </div>
-        <div class="grid grid-cols-2 gap-3">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-600 mb-1">Teléfono o @IG</label>
-            <input id="fTel" type="text" placeholder="3101234567" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono (10 dígitos) o @IG</label>
+            <input id="fTel" type="text" placeholder="3101234567 o @usuario" class="w-full border border-slate-300 rounded-xl px-3 py-2">
           </div>
           <div>
-            <label class="block text-slate-600 mb-1">Valor (COP sin puntos)</label>
-            <input required id="fValor" type="number" placeholder="160000" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Paquete Estándar *</label>
+            <select required id="fPaquete" onchange="autoCompletarValor()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium"></select>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div>
-            <label class="block text-slate-600 mb-1">Paquete</label>
-            <input required id="fPaquete" type="text" placeholder="ABDOMEN" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Valor (COP exactos) *</label>
+            <input required id="fValor" type="number" step="1000" min="0" placeholder="160000" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold tabular-nums">
           </div>
           <div>
-            <label class="block text-slate-600 mb-1">Estado inicial</label>
-            <select id="fEstado" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
-              <option value="Agendado">Agendado</option>
-              <option value="Confirmado">Confirmado</option>
-              <option value="Compró">Compró</option>
-              <option value="Seguimiento">Seguimiento</option>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Color / Estado</label>
+            <select id="fEstadoColor" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+              <option value="agendado">⚪ Agendado</option>
+              <option value="amarillo">🟡 Confirmado</option>
+              <option value="verde">🟢 Asistió / Compró</option>
+              <option value="rojo">🔴 No asistió</option>
             </select>
           </div>
+          <label class="flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer hover:bg-slate-50">
+            <input id="fCompraPost" type="checkbox" class="w-4 h-4 accent-indigo-600">
+            <span class="text-xs font-bold text-slate-700">Compra Post</span>
+          </label>
         </div>
+
         <div>
-          <label class="block text-slate-600 mb-1">Observaciones</label>
-          <input id="fObs" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Observaciones</label>
+          <input id="fObs" type="text" placeholder="Ej: Llamar en la tarde, viene con acompañante..." class="w-full border border-slate-300 rounded-xl px-3 py-2 uppercase">
         </div>
-        <div class="flex justify-end gap-2 pt-3">
-          <button type="button" onclick="cerrarModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
-          <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg">Guardar en Nube</button>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="cerrarModalCita()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-medium">Cancelar</button>
+          <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-sm">Guardar Registro</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Firebase SDK (Modular v10) -->
+  <!-- MODAL: Gestionar Rutas / Brigadas -->
+  <div id="modalRutas" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Rutas, Sede Fija y Brigadas</h2>
+          <p class="text-xs text-slate-500">Programa las brigadas 7–8 días antes de su fecha para activar la pauta.</p>
+        </div>
+        <button onclick="cerrarModalRutas()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+
+      <form onsubmit="crearRuta(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4 space-y-2 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input required id="rNombre" type="text" placeholder="Ej: PASTO" class="border border-slate-300 rounded-lg px-3 py-2 uppercase font-semibold bg-white">
+          <select id="rTipo" class="border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            <option value="BRIGADA">BRIGADA MÓVIL</option>
+            <option value="ECO">ECO (Sede Fija)</option>
+            <option value="FLEBO">FLEBO (Sede Fija)</option>
+          </select>
+        </div>
+        <input id="rDireccion" type="text" placeholder="Dirección / Sede" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-xs">
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs">
+          + Guardar Ruta en Firebase
+        </button>
+      </form>
+
+      <div class="overflow-y-auto flex-1 space-y-2 pr-1" id="listaRutasUI"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -201,125 +292,361 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const citasRef = collection(db, "citas_ecoalfa");
+    const rutasRef = collection(db, "rutas_ecoalfa");
+
+    const CATALOGO_PAQUETES = [
+      { nombre: "ABDOMEN", precio: 160000 },
+      { nombre: "TRANSVAGINAL", precio: 160000 },
+      { nombre: "PRÓSTATA", precio: 160000 },
+      { nombre: "CONTROL ABDOMEN", precio: 100000 },
+      { nombre: "CONTROL TRANSVAGINAL", precio: 100000 },
+      { nombre: "CONTROL PRÓSTATA", precio: 100000 },
+      { nombre: "TRANSLUCENCIA NUCAL", precio: 200000 },
+      { nombre: "DETALLE ANATÓMICO", precio: 200000 },
+      { nombre: "CONSULTA", precio: 80000 },
+      { nombre: "FLEBOTERAPIA", precio: 160000 },
+      { nombre: "OTRO PAQUETE", precio: 0 }
+    ];
+
+    const RUTAS_BASE = [
+      { id: "base-bga", nombre: "BUCARAMANGA", tipo: "ECO", direccion: "Carrera 28 # 14-33 Local 2 y 3, Edificio Elim, San Alonso (Pauta diaria)" },
+      { id: "base-flebo", nombre: "BUCARAMANGA", tipo: "FLEBO", direccion: "Carrera 28 # 14-33 Local 2 y 3, Edificio Elim, San Alonso (Pauta diaria)" },
+      { id: "base-barranca", nombre: "BARRANCABERMEJA", tipo: "BRIGADA", direccion: "Clínica San José, Cra 28 # 47-42, Barrio Palmira" },
+      { id: "base-pasto", nombre: "PASTO", tipo: "BRIGADA", direccion: "Sede Brigada Pasto" },
+      { id: "base-popayan", nombre: "POPAYÁN", tipo: "BRIGADA", direccion: "Sede Brigada Popayán" }
+    ];
 
     let citas = [];
+    let rutas = [...RUTAS_BASE];
+    const ASESORAS = ["TATIANA", "NATALY", "XIMENA", "MARY"];
 
-    const q = query(citasRef, orderBy("creadoEn", "desc"));
-    onSnapshot(q, (snapshot) => {
-      citas = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      document.getElementById("statusDot").className = "w-2 h-2 rounded-full bg-emerald-500";
-      document.getElementById("statusText").textContent = "Conectado en vivo";
-      renderizar();
-    }, (error) => {
-      console.error(error);
-      document.getElementById("statusDot").className = "w-2 h-2 rounded-full bg-red-500";
-      document.getElementById("statusText").textContent = "Activa Firestore en modo prueba";
+    // Compatibilidad con registros viejos que solo tenían `compran: true/false`
+    function obtenerEstadoColor(c) {
+      if (c.estadoColor) return c.estadoColor;
+      return c.compran ? "verde" : "agendado";
+    }
+
+    const ESTILOS_FILA = {
+      agendado: "bg-white hover:bg-slate-50",
+      amarillo: "bg-amber-100/90 hover:bg-amber-100",
+      verde:    "bg-emerald-100/90 hover:bg-emerald-100",
+      rojo:     "bg-rose-100/90 hover:bg-rose-100"
+    };
+
+    const hoy = new Date();
+    const mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+    document.getElementById("filtroMes").value = mesActual;
+
+    const fPaquete = document.getElementById("fPaquete");
+    CATALOGO_PAQUETES.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.nombre;
+      opt.textContent = p.precio > 0 ? `${p.nombre} — $${p.precio.toLocaleString("es-CO")}` : p.nombre;
+      fPaquete.appendChild(opt);
     });
 
-    window.guardarEnFirebase = async (e) => {
+    window.autoCompletarValor = () => {
+      const sel = CATALOGO_PAQUETES.find(p => p.nombre === fPaquete.value);
+      if (sel && sel.precio > 0) document.getElementById("fValor").value = sel.precio;
+    };
+
+    function poblarRutas() {
+      const filtroRuta = document.getElementById("filtroRuta");
+      const fRuta = document.getElementById("fRuta");
+      const valActual = filtroRuta.value;
+
+      filtroRuta.innerHTML = `<option value="TODAS">Todas las rutas del mes</option>`;
+      fRuta.innerHTML = "";
+
+      rutas.forEach(r => {
+        const label = `${r.tipo} ${r.nombre}`;
+        filtroRuta.innerHTML += `<option value="${label}">${label}</option>`;
+        fRuta.innerHTML += `<option value="${label}">${label}</option>`;
+      });
+      if ([...filtroRuta.options].some(o => o.value === valActual)) filtroRuta.value = valActual;
+
+      document.getElementById("listaRutasUI").innerHTML = rutas.map(r => `
+        <div class="flex items-center justify-between border border-slate-200 rounded-xl p-2.5 bg-white">
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">${r.tipo} ${r.nombre}</div>
+            <div class="text-[11px] text-slate-500">${r.direccion || "Sin dirección"}</div>
+          </div>
+          ${r.id.startsWith("base-") ? `<span class="text-[10px] text-slate-400 font-semibold">BASE</span>` : `<button onclick="eliminarRuta('${r.id}')" class="text-xs text-red-500 hover:underline font-medium">Quitar</button>`}
+        </div>
+      `).join("");
+    }
+    poblarRutas();
+
+    onSnapshot(rutasRef, (snap) => {
+      const custom = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      rutas = [...RUTAS_BASE, ...custom];
+      poblarRutas();
+    });
+
+    const qCitas = query(citasRef, orderBy("fecha", "asc"));
+    onSnapshot(qCitas, (snap) => {
+      citas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById("statusDot").className = "w-2 h-2 rounded-full bg-emerald-500";
+      document.getElementById("statusText").textContent = "En vivo · ecoalfa-crm";
+      renderizar();
+    }, (err) => {
+      console.error(err);
+      document.getElementById("statusDot").className = "w-2 h-2 rounded-full bg-red-500";
+      document.getElementById("statusText").textContent = "Error de conexión";
+    });
+
+    function formatearHora12(hora24) {
+      if (!hora24 || !hora24.includes(":")) return hora24 || "";
+      let [h, m] = hora24.split(":").map(Number);
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${h}:${String(m).padStart(2, "0")} ${ampm}`;
+    }
+
+    function obtenerFiltradas() {
+      const mes = document.getElementById("filtroMes").value;
+      const ruta = document.getElementById("filtroRuta").value;
+      const asesor = document.getElementById("filtroAsesor").value;
+      const color = document.getElementById("filtroColor").value;
+      const txt = document.getElementById("buscador").value.toLowerCase();
+
+      return citas.filter(c => {
+        const est = obtenerEstadoColor(c);
+        const mesC = (c.fecha || "").slice(0, 7);
+        const okMes = !mes || mesC === mes;
+        const okRuta = ruta === "TODAS" || c.ruta === ruta;
+        const okAsesor = asesor === "TODAS" || c.asesor === asesor;
+        const okColor = color === "TODOS" || est === color;
+        const okTxt = `${c.paciente} ${c.tel} ${c.paquete} ${c.obs}`.toLowerCase().includes(txt);
+        return okMes && okRuta && okAsesor && okColor && okTxt;
+      });
+    }
+
+    window.renderizar = () => {
+      const rutaSel = document.getElementById("filtroRuta").value;
+      const infoRuta = rutas.find(r => `${r.tipo} ${r.nombre}` === rutaSel);
+      document.getElementById("subtituloRuta").textContent = infoRuta
+        ? `Dirección sede: ${infoRuta.direccion}`
+        : `Mostrando todas las rutas del mes ${document.getElementById("filtroMes").value}`;
+
+      const lista = obtenerFiltradas();
+      const tbody = document.getElementById("tablaBody");
+      const empty = document.getElementById("emptyState");
+      tbody.innerHTML = "";
+
+      let total = lista.length, amarillo = 0, verde = 0, rojo = 0, post = 0, sumaVentas = 0;
+      const statsAsesor = {};
+      ASESORAS.forEach(a => statsAsesor[a] = { citas: 0, asistio: 0, total: 0 });
+
+      lista.forEach(c => {
+        const est = obtenerEstadoColor(c);
+        if (est === "amarillo") amarillo++;
+        if (est === "verde") {
+          verde++;
+          sumaVentas += Number(c.valor || 0);
+        }
+        if (est === "rojo") rojo++;
+        if (c.compraPost) post++;
+
+        if (statsAsesor[c.asesor]) {
+          statsAsesor[c.asesor].citas++;
+          if (est === "verde") {
+            statsAsesor[c.asesor].asistio++;
+            statsAsesor[c.asesor].total += Number(c.valor || 0);
+          }
+        }
+
+        let contactoHTML = `<span class="text-slate-400 text-xs">Sin dato</span>`;
+        if (c.tel?.startsWith("@")) {
+          contactoHTML = `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-pink-50 text-pink-700 border border-pink-200">${c.tel}</span>`;
+        } else if (c.tel) {
+          const num = c.tel.replace(/\D/g, "");
+          contactoHTML = `<a href="https://wa.me/57${num}" target="_blank" class="text-emerald-700 hover:underline font-bold tabular-nums">${c.tel}</a>`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.className = `transition-colors ${ESTILOS_FILA[est] || ESTILOS_FILA.agendado}`;
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <div class="text-xs font-bold text-slate-900 tabular-nums">${c.fecha || ""}</div>
+            <div class="text-[10px] font-semibold text-slate-500">${c.ruta || ""}</div>
+          </td>
+          <td class="py-2.5 px-2 whitespace-nowrap text-xs font-semibold text-slate-700 tabular-nums">${formatearHora12(c.hora)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <div class="flex items-center justify-center gap-1.5">
+              <button title="Agendado (sin confirmar)" onclick="pintarFila('${c.id}', 'agendado')" class="w-6 h-6 rounded-full border-2 transition ${est === 'agendado' ? 'bg-slate-400 border-slate-700 scale-110 shadow-sm' : 'bg-white border-slate-300 hover:border-slate-500'}"></button>
+              <button title="Amarillo: Confirmado 1 día antes" onclick="pintarFila('${c.id}', 'amarillo')" class="w-6 h-6 rounded-full border-2 transition ${est === 'amarillo' ? 'bg-amber-400 border-amber-700 scale-110 shadow-sm' : 'bg-amber-100 border-amber-300 hover:bg-amber-300'}"></button>
+              <button title="Verde: Sí asistió / Compró" onclick="pintarFila('${c.id}', 'verde')" class="w-6 h-6 rounded-full border-2 transition ${est === 'verde' ? 'bg-emerald-500 border-emerald-800 scale-110 shadow-sm' : 'bg-emerald-100 border-emerald-300 hover:bg-emerald-300'}"></button>
+              <button title="Rojo: No asistió" onclick="pintarFila('${c.id}', 'rojo')" class="w-6 h-6 rounded-full border-2 transition ${est === 'rojo' ? 'bg-rose-500 border-rose-800 scale-110 shadow-sm' : 'bg-rose-100 border-rose-300 hover:bg-rose-300'}"></button>
+            </div>
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-white/80 border border-slate-200 text-slate-800">${c.asesor}</span>
+          </td>
+          <td class="py-2.5 px-3 font-bold text-slate-900 text-xs">${c.paciente}</td>
+          <td class="py-2.5 px-2 text-center">
+            <button onclick="togglePost('${c.id}', ${!c.compraPost})" class="w-7 h-7 rounded-lg font-extrabold text-xs transition ${c.compraPost ? "bg-indigo-600 text-white shadow-sm" : "bg-white/70 border border-slate-300 text-slate-400 hover:bg-white"}">
+              ${c.compraPost ? "X" : "-"}
+            </button>
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap text-xs">${contactoHTML}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-md bg-white/80 border border-slate-200 text-slate-800 text-[11px] font-bold">${c.paquete}</span>
+          </td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-slate-900 text-xs tabular-nums">$${Number(c.valor || 0).toLocaleString("es-CO")}</td>
+          <td class="py-2.5 px-3 text-[11px] text-slate-600 max-w-[180px] truncate" title="${c.obs || ""}">${c.obs || "-"}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap text-center space-x-2">
+            <button onclick="editarCita('${c.id}')" class="text-xs font-bold text-blue-700 hover:underline">Editar</button>
+            <button onclick="borrarCita('${c.id}')" class="text-xs font-bold text-rose-600 hover:underline">Borrar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      empty.classList.toggle("hidden", lista.length > 0);
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiAmarillo").textContent = amarillo;
+      document.getElementById("kpiVerde").textContent = verde;
+      document.getElementById("kpiRojo").textContent = rojo;
+      document.getElementById("kpiPost").textContent = post;
+      document.getElementById("kpiValor").textContent = "$" + sumaVentas.toLocaleString("es-CO");
+
+      document.getElementById("resumenAsesoras").innerHTML = ASESORAS.map(a => {
+        const s = statsAsesor[a];
+        const tasa = s.citas > 0 ? Math.round((s.asistio / s.citas) * 100) : 0;
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-extrabold text-slate-500">${a}</div>
+              <div class="text-xs font-bold text-slate-900 tabular-nums">${s.asistio}/${s.citas} <span class="text-emerald-600">(${tasa}%)</span></div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-extrabold text-slate-900 tabular-nums">$${s.total.toLocaleString("es-CO")}</div>
+              <div class="text-[10px] text-slate-400">asistió</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    // Un clic en los círculos pinta la fila al instante para todo el equipo
+    window.pintarFila = async (id, color) => {
+      await updateDoc(doc(db, "citas_ecoalfa", id), {
+        estadoColor: color,
+        compran: color === "verde"
+      });
+    };
+
+    window.togglePost = async (id, val) => {
+      await updateDoc(doc(db, "citas_ecoalfa", id), { compraPost: val });
+    };
+
+    window.abrirModalCita = () => {
+      document.getElementById("formCita").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("tituloModalCita").textContent = "Registrar Nueva Cita";
+      document.getElementById("fFecha").value = `${document.getElementById("filtroMes").value}-01`;
+      document.getElementById("fEstadoColor").value = "agendado";
+      autoCompletarValor();
+      document.getElementById("modalCita").classList.remove("hidden");
+      document.getElementById("modalCita").classList.add("flex");
+    };
+    window.cerrarModalCita = () => {
+      document.getElementById("modalCita").classList.add("hidden");
+      document.getElementById("modalCita").classList.remove("flex");
+    };
+
+    window.editarCita = (id) => {
+      const c = citas.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("editId").value = c.id;
+      document.getElementById("tituloModalCita").textContent = "Editar Cita";
+      document.getElementById("fRuta").value = c.ruta || "";
+      document.getElementById("fAsesor").value = c.asesor || "TATIANA";
+      document.getElementById("fFecha").value = c.fecha || "";
+      document.getElementById("fHora").value = c.hora || "";
+      document.getElementById("fPaciente").value = c.paciente || "";
+      document.getElementById("fTel").value = c.tel || "";
+      document.getElementById("fPaquete").value = c.paquete || "ABDOMEN";
+      document.getElementById("fValor").value = c.valor || 0;
+      document.getElementById("fEstadoColor").value = obtenerEstadoColor(c);
+      document.getElementById("fCompraPost").checked = !!c.compraPost;
+      document.getElementById("fObs").value = c.obs || "";
+      document.getElementById("modalCita").classList.remove("hidden");
+      document.getElementById("modalCita").classList.add("flex");
+    };
+
+    window.guardarCita = async (e) => {
       e.preventDefault();
-      await addDoc(citasRef, {
-        sede: document.getElementById("fSede").value,
+      const id = document.getElementById("editId").value;
+      const color = document.getElementById("fEstadoColor").value;
+      const payload = {
+        ruta: document.getElementById("fRuta").value,
         asesor: document.getElementById("fAsesor").value,
         fecha: document.getElementById("fFecha").value,
-        hora: document.getElementById("fHora").value.toUpperCase(),
-        paciente: document.getElementById("fPaciente").value.toUpperCase(),
+        hora: document.getElementById("fHora").value,
+        paciente: document.getElementById("fPaciente").value.trim().toUpperCase(),
         tel: document.getElementById("fTel").value.trim(),
+        paquete: document.getElementById("fPaquete").value,
         valor: Number(document.getElementById("fValor").value),
-        paquete: document.getElementById("fPaquete").value.toUpperCase(),
-        estado: document.getElementById("fEstado").value,
-        obs: document.getElementById("fObs").value.toUpperCase(),
-        creadoEn: serverTimestamp()
-      });
-      document.getElementById("formCita").reset();
-      window.cerrarModal();
+        estadoColor: color,
+        compran: color === "verde",
+        compraPost: document.getElementById("fCompraPost").checked,
+        obs: document.getElementById("fObs").value.trim().toUpperCase()
+      };
+      if (id) {
+        await updateDoc(doc(db, "citas_ecoalfa", id), payload);
+      } else {
+        await addDoc(citasRef, { ...payload, creadoEn: serverTimestamp() });
+      }
+      cerrarModalCita();
     };
 
-    window.cambiarEstado = async (id, nuevoEstado) => {
-      await updateDoc(doc(db, "citas_ecoalfa", id), { estado: nuevoEstado });
-    };
-
-    window.eliminarCita = async (id) => {
-      if (confirm("¿Seguro que deseas eliminar este registro?")) {
+    window.borrarCita = async (id) => {
+      if (confirm("¿Seguro que deseas eliminar esta cita?")) {
         await deleteDoc(doc(db, "citas_ecoalfa", id));
       }
     };
 
-    window.renderizar = () => {
-      const txt = document.getElementById("buscador").value.toLowerCase();
-      const sedeF = document.getElementById("filtroSede").value;
-      const asesorF = document.getElementById("filtroAsesor").value;
-      const estadoF = document.getElementById("filtroEstado").value;
+    window.abrirModalRutas = () => {
+      document.getElementById("modalRutas").classList.remove("hidden");
+      document.getElementById("modalRutas").classList.add("flex");
+    };
+    window.cerrarModalRutas = () => {
+      document.getElementById("modalRutas").classList.add("hidden");
+      document.getElementById("modalRutas").classList.remove("flex");
+    };
 
-      const tbody = document.getElementById("tablaBody");
-      tbody.innerHTML = "";
-
-      let total = 0, compraron = 0, sumaValor = 0;
-
-      citas.forEach(c => {
-        const matchTxt = `${c.paciente} ${c.tel} ${c.paquete} ${c.obs}`.toLowerCase().includes(txt);
-        const matchSede = sedeF === "TODAS" || c.sede === sedeF;
-        const matchAsesor = asesorF === "TODAS" || c.asesor === asesorF;
-        const matchEstado = estadoF === "TODOS" || c.estado === estadoF;
-
-        if (matchTxt && matchSede && matchAsesor && matchEstado) {
-          total++;
-          if (c.estado === "Compró") {
-            compraron++;
-            sumaValor += Number(c.valor || 0);
-          }
-
-          let contactoHTML = `<span class="text-slate-300 text-xs">Sin dato</span>`;
-          if (c.tel?.startsWith("@")) {
-            contactoHTML = `<span class="px-2 py-0.5 rounded text-xs font-medium bg-pink-50 text-pink-700">${c.tel}</span>`;
-          } else if (c.tel) {
-            const num = c.tel.replace(/\D/g, '');
-            contactoHTML = `<a href="https://wa.me/57${num}" target="_blank" class="text-emerald-600 hover:underline font-medium">${c.tel}</a>`;
-          }
-
-          const tr = document.createElement("tr");
-          tr.className = "hover:bg-slate-50 transition";
-          tr.innerHTML = `
-            <td class="py-3 px-4 whitespace-nowrap">
-              <div class="text-[11px] font-bold text-slate-500">${c.sede}</div>
-              <div class="text-xs font-medium text-slate-900">${c.fecha} · ${c.hora}</div>
-            </td>
-            <td class="py-3 px-3">
-              <select onchange="cambiarEstado('${c.id}', this.value)" class="text-xs font-semibold rounded-lg px-2 py-1 border border-slate-200 bg-white">
-                <option value="Agendado" ${c.estado === 'Agendado' ? 'selected' : ''}>🟡 Agendado</option>
-                <option value="Confirmado" ${c.estado === 'Confirmado' ? 'selected' : ''}>🔵 Confirmado</option>
-                <option value="Compró" ${c.estado === 'Compró' ? 'selected' : ''}>🟢 Compró</option>
-                <option value="Seguimiento" ${c.estado === 'Seguimiento' ? 'selected' : ''}>🟣 Seguimiento</option>
-                <option value="No asistió" ${c.estado === 'No asistió' ? 'selected' : ''}>🔴 No asistió</option>
-              </select>
-            </td>
-            <td class="py-3 px-3 text-xs font-semibold text-slate-700">${c.asesor}</td>
-            <td class="py-3 px-4 font-medium text-slate-900">${c.paciente}</td>
-            <td class="py-3 px-3 whitespace-nowrap">${contactoHTML}</td>
-            <td class="py-3 px-4 text-xs">${c.paquete}</td>
-            <td class="py-3 px-3 text-right font-semibold">$${Number(c.valor).toLocaleString('es-CO')}</td>
-            <td class="py-3 px-4 text-xs text-slate-500">${c.obs || '-'}</td>
-            <td class="py-3 px-3 text-center">
-              <button onclick="eliminarCita('${c.id}')" class="text-red-400 hover:text-red-600 text-xs font-medium">Borrar</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        }
+    window.crearRuta = async (e) => {
+      e.preventDefault();
+      await addDoc(rutasRef, {
+        nombre: document.getElementById("rNombre").value.trim().toUpperCase(),
+        tipo: document.getElementById("rTipo").value,
+        direccion: document.getElementById("rDireccion").value.trim()
       });
-
-      document.getElementById("kpiTotal").textContent = total;
-      document.getElementById("kpiCompraron").textContent = compraron;
-      document.getElementById("kpiTasa").textContent = total > 0 ? Math.round((compraron / total) * 100) + "%" : "0%";
-      document.getElementById("kpiValor").textContent = "$" + sumaValor.toLocaleString("es-CO");
+      document.getElementById("rNombre").value = "";
+      document.getElementById("rDireccion").value = "";
     };
 
-    window.abrirModal = () => {
-      document.getElementById("modalCita").classList.remove("hidden");
-      document.getElementById("modalCita").classList.add("flex");
+    window.eliminarRuta = async (id) => {
+      if (confirm("¿Quitar esta ruta de la lista?")) await deleteDoc(doc(db, "rutas_ecoalfa", id));
     };
-    window.cerrarModal = () => {
-      document.getElementById("modalCita").classList.add("hidden");
-      document.getElementById("modalCita").classList.remove("flex");
+
+    window.exportarCSV = () => {
+      const lista = obtenerFiltradas();
+      const headers = ["RUTA", "FECHA", "HORA", "ESTADO_COLOR", "ASESOR", "PACIENTE", "COMPRA POST", "TELEFONO", "PAQUETE", "VALOR", "OBSERVACIONES"];
+      const rows = lista.map(c => [
+        c.ruta, c.fecha, formatearHora12(c.hora), obtenerEstadoColor(c).toUpperCase(), c.asesor,
+        `"${(c.paciente || "").replace(/"/g, '""')}"`, c.compraPost ? "X" : "",
+        c.tel, c.paquete, c.valor, `"${(c.obs || "").replace(/"/g, '""')}"`
+      ].join(","));
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `EcoAlfa_${document.getElementById("filtroMes").value}.csv`;
+      a.click();
     };
   </script>
 </body>
