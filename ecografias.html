@@ -827,7 +827,7 @@
       background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
-      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
       box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.10);
     }
     .sticky-cta-inner {
@@ -840,6 +840,7 @@
     .sticky-cta-text {
       flex: 1;
       min-width: 0;
+      padding-right: 190px;
     }
     .sticky-cta-text strong {
       display: block;
@@ -1264,51 +1265,13 @@
     <p style="margin-top: 6px;">Al hacer clic en agendar serás dirigido a nuestro WhatsApp oficial para confirmar tu cita.</p>
   </footer>
 
-  <!-- Bottom sheet: ayuda para elegir -->
-  <div class="sheet-backdrop" id="sheet-backdrop"></div>
-  <div class="eco-sheet" id="eco-sheet" role="dialog" aria-modal="true" aria-label="Elige tu ecografía">
-    <div class="sheet-handle"></div>
-    <h3>¿No sabes cuál elegir?</h3>
-    <p class="sheet-sub">Toca la que más se parezca a tus síntomas</p>
-
-    <button class="sheet-option" data-goto="abdominal">
-      <span class="opt-main">
-        <span class="opt-name">Ecografía Abdominal Total</span>
-        <span class="opt-desc">Dolor abdominal, gases, hinchazón, control de colon</span>
-        <span class="opt-price">$160.000</span>
-      </span>
-      <span class="opt-arrow">Ver ›</span>
-    </button>
-
-    <button class="sheet-option" data-goto="transvaginal">
-      <span class="opt-main">
-        <span class="opt-name">Ecografía Transvaginal</span>
-        <span class="opt-desc">Dolor pélvico, sangrado irregular, quistes, miomas</span>
-        <span class="opt-price">desde $130.000</span>
-      </span>
-      <span class="opt-arrow">Ver ›</span>
-    </button>
-
-    <button class="sheet-option" data-goto="prostata">
-      <span class="opt-main">
-        <span class="opt-name">Ecografía de Próstata</span>
-        <span class="opt-desc">Orinar frecuente, chorro débil, molestia al orinar</span>
-        <span class="opt-price">desde $130.000</span>
-      </span>
-      <span class="opt-arrow">Ver ›</span>
-    </button>
-
-    <button class="sheet-close" id="sheet-close">Cerrar</button>
-  </div>
-
   <!-- CTA fijo inferior -->
   <div class="sticky-cta">
     <div class="sticky-cta-inner">
       <div class="sticky-cta-text">
-        <strong>¿No sabes cuál elegir?</strong>
+        <strong>¿No sabes qué ecografía elegir?</strong>
         <span>Resultados el mismo día · Atención privada</span>
       </div>
-      <button class="btn btn-green" id="sticky-open-menu" type="button">Elegir ecografía</button>
     </div>
   </div>
 
@@ -1421,35 +1384,6 @@
     }
 
     /* ---------- Selector de ecografía (acordeón) ---------- */
-    const stickyOpen = document.getElementById('sticky-open-menu');
-    const pickerSection = document.getElementById('picker');
-
-    const sheet = document.getElementById('eco-sheet');
-    const backdrop = document.getElementById('sheet-backdrop');
-
-    function openSheet() {
-      sheet.classList.add('open');
-      backdrop.classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeSheet() {
-      sheet.classList.remove('open');
-      backdrop.classList.remove('open');
-      document.body.style.overflow = '';
-    }
-    stickyOpen.addEventListener('click', openSheet);
-    document.getElementById('sheet-close').addEventListener('click', closeSheet);
-    backdrop.addEventListener('click', closeSheet);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
-
-    document.querySelectorAll('.sheet-option').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tipo = btn.dataset.goto;
-        closeSheet();
-        openEcoPanel(tipo);
-      });
-    });
-
     function openEcoPanel(tipo, scroll) {
       document.querySelectorAll('.eco-panel').forEach((panel) => {
         if (panel.id === `eco-${tipo}`) {
@@ -1477,7 +1411,7 @@
       if (item.type === 'video/youtube' || /youtube\.com|youtu\.be/.test(item.url || '')) {
         let src = item.url;
         if (!src.includes('embed')) {
-          src = src.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/');
+          src = src.replace('watch?v=', 'embed/').replace('youtu\.be/', 'youtube.com/embed/');
         }
         const iframe = document.createElement('iframe');
         iframe.src = src;
@@ -1650,8 +1584,6 @@
       });
     }
 
-
-
     // Presencia en vivo para el visor del admin
     (function () {
       const PAGE_KEY = "ecografias";
@@ -1668,94 +1600,94 @@
     })();
     loadEcoVideos().catch((e) => console.warn('Error cargando videos de ecografías:', e));
 
-      // Tracking completo de visitas para comparar con Meta Pixel
-      (async function () {
-        const PAGE_KEY = "ecografias";
-        const params = new URLSearchParams(window.location.search);
-        const source = params.get("utm_source") || "";
-        const medium = params.get("utm_medium") || "";
-        const campaign = params.get("utm_campaign") || "";
-        const isFbInsta = /facebook|instagram|fb/i.test(source);
-        const origin = isFbInsta ? "facebook_ads" : "other";
-        
-        let vid = sessionStorage.getItem("eco_vid");
-        if (!vid) {
-          vid = Math.random().toString(36).slice(2) + Date.now().toString(36);
-          sessionStorage.setItem("eco_vid", vid);
-        }
+    // Tracking completo de visitas para comparar con Meta Pixel
+    (async function () {
+      const PAGE_KEY = "ecografias";
+      const params = new URLSearchParams(window.location.search);
+      const source = params.get("utm_source") || "";
+      const medium = params.get("utm_medium") || "";
+      const campaign = params.get("utm_campaign") || "";
+      const isFbInsta = /facebook|instagram|fb/i.test(source);
+      const origin = isFbInsta ? "facebook_ads" : "other";
+      
+      let vid = sessionStorage.getItem("eco_vid");
+      if (!vid) {
+        vid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        sessionStorage.setItem("eco_vid", vid);
+      }
 
-        const device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Móvil" : "Desktop";
-        const userAgent = navigator.userAgent || "";
-        const referer = document.referrer || "";
-        
-        // Obtener IP aproximada usando un servicio gratuito
-        let ip = "N/A";
-        try {
-          const ipResponse = await fetch("https://api.ipify.org?format=json");
-          const ipData = await ipResponse.json();
-          ip = ipData.ip || "N/A";
-        } catch (e) {
-          console.warn("No se pudo obtener la IP:", e);
-        }
+      const device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Móvil" : "Desktop";
+      const userAgent = navigator.userAgent || "";
+      const referer = document.referrer || "";
+      
+      // Obtener IP aproximada usando un servicio gratuito
+      let ip = "N/A";
+      try {
+        const ipResponse = await fetch("https://api.ipify.org?format=json");
+        const ipData = await ipResponse.json();
+        ip = ipData.ip || "N/A";
+      } catch (e) {
+        console.warn("No se pudo obtener la IP:", e);
+      }
 
-        const visitData = {
-          page: PAGE_KEY,
-          timestamp: Date.now(),
-          vid,
-          device,
-          userAgent,
-          referer,
-          ip,
-          utm: { source, medium, campaign },
-          origin
-        };
-
-        // Guardar en RTDB (visits diarias por fecha)
-        const today = todayKeyCO(); // YYYY-MM-DD (America/Bogota)
-        try {
-          await set(dbRef(rtdb, `visits/${today}/${vid}`), visitData);
-        } catch (e) {
-          console.warn("Error guardando visita en RTDB:", e);
-        }
-
-        // Guardar en Firestore (historial completo para admin)
-        try {
-          const { addDoc, collection } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
-          await addDoc(collection(db, "visits"), visitData);
-        } catch (e) {
-          console.warn("Error guardando visita en Firestore:", e);
-        }
-      })();
-
-      // Tracking de clicks en WhatsApp
-      window.trackWhatsAppClick = async function(buttonName, buttonContext = "") {
-        const vid = sessionStorage.getItem("eco_vid") || "unknown";
-        const clickData = {
-          page: "ecografias",
-          buttonName,
-          buttonContext,
-          timestamp: Date.now(),
-          vid,
-          device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Móvil" : "Desktop",
-          referer: document.referrer || ""
-        };
-
-        // Guardar en RTDB
-        const today = todayKeyCO();
-        try {
-          await set(dbRef(rtdb, `whatsappClicks/${today}/${Date.now()}_${vid}`), clickData);
-        } catch (e) {
-          console.warn("Error guardando click en RTDB:", e);
-        }
-
-        // Guardar en Firestore
-        try {
-          const { addDoc, collection } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
-          await addDoc(collection(db, "whatsappClicks"), clickData);
-        } catch (e) {
-          console.warn("Error guardando click en Firestore:", e);
-        }
+      const visitData = {
+        page: PAGE_KEY,
+        timestamp: Date.now(),
+        vid,
+        device,
+        userAgent,
+        referer,
+        ip,
+        utm: { source, medium, campaign },
+        origin
       };
+
+      // Guardar en RTDB (visits diarias por fecha)
+      const today = todayKeyCO(); // YYYY-MM-DD (America/Bogota)
+      try {
+        await set(dbRef(rtdb, `visits/${today}/${vid}`), visitData);
+      } catch (e) {
+        console.warn("Error guardando visita en RTDB:", e);
+      }
+
+      // Guardar en Firestore (historial completo para admin)
+      try {
+        const { addDoc, collection } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
+        await addDoc(collection(db, "visits"), visitData);
+      } catch (e) {
+        console.warn("Error guardando visita en Firestore:", e);
+      }
+    })();
+
+    // Tracking de clicks en WhatsApp
+    window.trackWhatsAppClick = async function(buttonName, buttonContext = "") {
+      const vid = sessionStorage.getItem("eco_vid") || "unknown";
+      const clickData = {
+        page: "ecografias",
+        buttonName,
+        buttonContext,
+        timestamp: Date.now(),
+        vid,
+        device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Móvil" : "Desktop",
+        referer: document.referrer || ""
+      };
+
+      // Guardar en RTDB
+      const today = todayKeyCO();
+      try {
+        await set(dbRef(rtdb, `whatsappClicks/${today}/${Date.now()}_${vid}`), clickData);
+      } catch (e) {
+        console.warn("Error guardando click en RTDB:", e);
+      }
+
+      // Guardar en Firestore
+      try {
+        const { addDoc, collection } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
+        await addDoc(collection(db, "whatsappClicks"), clickData);
+      } catch (e) {
+        console.warn("Error guardando click en Firestore:", e);
+      }
+    };
   });
   </script>
 </body>
