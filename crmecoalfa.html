@@ -3,13 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EcoAlfa CRM Pro — 100% Dinámico</title>
+  <title>EcoAlfa CRM Pro — 100% Dinámico + Meta Pixel</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
+
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1696856121906201');
+    fbq('track', 'PageView');
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1696856121906201&ev=PageView&noscript=1"/>
+  </noscript>
+  <!-- End Meta Pixel Code -->
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
@@ -94,7 +113,7 @@
         <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amarillo: Confirmado
       </span>
       <span class="inline-flex items-center gap-1.5 bg-emerald-100 border border-emerald-300 text-emerald-900 px-2.5 py-1 rounded-full">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Verde: Sí asistió / Compró
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Verde: Sí asistió / Compró (envía Purchase a Meta)
       </span>
       <span class="inline-flex items-center gap-1.5 bg-rose-100 border border-rose-300 text-rose-900 px-2.5 py-1 rounded-full">
         <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Rojo: No asistió
@@ -776,8 +795,20 @@
       }).join("");
     };
 
+    // Dispara evento Purchase en Meta Pixel cuando se marca en Verde
     window.pintarFila = async (id, color) => {
       await updateDoc(doc(db, "citas_ecoalfa", id), { estadoColor: color, compran: color === "verde" });
+      if (color === "verde" && typeof fbq === "function") {
+        const c = citas.find(x => x.id === id);
+        if (c) {
+          const totalCOP = Number(c.valor || 0) + Number(c.valorPost || 0);
+          fbq('track', 'Purchase', {
+            value: totalCOP,
+            currency: 'COP',
+            content_name: c.paquete || 'ECOGRAFIA'
+          });
+        }
+      }
     };
 
     window.registrarValorPost = async (id) => {
