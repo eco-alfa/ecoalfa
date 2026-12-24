@@ -230,19 +230,17 @@
           <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Estado</label>
           <select id="filtroLeadEstado" onchange="renderizarLeads()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
             <option value="TODOS">Todos</option>
-            <option value="seguimiento">🟡 Seguimiento / Info enviada</option>
-            <option value="agendo">🟢 Agendó</option>
+            <option value="nuevo">⚪ Nuevo (En blanco)</option>
+            <option value="seguimiento">🟡 Info enviada / No agendó</option>
+            <option value="agendo">🟢 Agendó (Enviado a Agenda)</option>
+            <option value="desistio">🔴 Desistió / Dijo que no</option>
             <option value="referido">🟠 Referido / No es de pauta</option>
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Ecografía</label>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Servicio / Paquete</label>
           <select id="filtroLeadEco" onchange="renderizarLeads()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
-            <option value="TODAS">Todas</option>
-            <option value="ABDOMINAL">ABDOMINAL</option>
-            <option value="TRANSVAGINAL">TRANSVAGINAL</option>
-            <option value="PROSTATA">PRÓSTATA</option>
-            <option value="OTRA">OTRA</option>
+            <option value="TODAS">Todos</option>
           </select>
         </div>
         <div>
@@ -253,40 +251,50 @@
       </section>
 
       <!-- Leyenda Base -->
-      <section class="flex flex-wrap items-center gap-3 mb-4 text-xs font-semibold text-slate-600 px-1">
+      <section class="flex flex-wrap items-center gap-2.5 mb-4 text-xs font-semibold text-slate-600 px-1">
         <span class="uppercase text-[10px] font-extrabold text-slate-400 tracking-wider">Semáforo Base:</span>
+        <span class="inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-200 border border-slate-400"></span> Blanco: Nuevo
+        </span>
         <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-full">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amarillo: Seguimiento / Se deja info
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amarillo: Info enviada / No agendó
         </span>
         <span class="inline-flex items-center gap-1.5 bg-emerald-100 border border-emerald-300 text-emerald-900 px-2.5 py-1 rounded-full">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Verde: Agendó (pásalo a Agenda)
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Verde: Agendó (se envía a Agenda y queda aquí)
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-rose-100 border border-rose-300 text-rose-900 px-2.5 py-1 rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Rojo: Desistió / Dijo que no
         </span>
         <span class="inline-flex items-center gap-1.5 bg-orange-100 border border-orange-300 text-orange-900 px-2.5 py-1 rounded-full">
-          <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Naranja: Referido / No es de pauta (no envía Lead a Meta)
+          <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Naranja: Referido / No pauta
         </span>
       </section>
 
       <!-- KPIs Base -->
-      <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
+      <section class="grid grid-cols-2 md:grid-cols-6 gap-3 mb-5">
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[10px] font-bold text-slate-400 uppercase">Total Leads</p>
           <p id="kpiLeadTotal" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">0</p>
         </div>
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[10px] font-bold text-slate-500 uppercase">Nuevos (Blanco)</p>
+          <p id="kpiLeadNuevo" class="text-xl font-extrabold text-slate-800 mt-0.5 tabular-nums">0</p>
+        </div>
         <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 shadow-sm">
-          <p class="text-[10px] font-bold text-amber-700 uppercase">En Seguimiento</p>
+          <p class="text-[10px] font-bold text-amber-700 uppercase">Info / Seguimiento</p>
           <p id="kpiLeadSeg" class="text-xl font-extrabold text-amber-800 mt-0.5 tabular-nums">0</p>
         </div>
         <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 shadow-sm">
           <p class="text-[10px] font-bold text-emerald-700 uppercase">Agendaron</p>
           <p id="kpiLeadAgendo" class="text-xl font-extrabold text-emerald-800 mt-0.5 tabular-nums">0</p>
         </div>
-        <div class="bg-orange-50 p-3.5 rounded-2xl border border-orange-200 shadow-sm">
-          <p class="text-[10px] font-bold text-orange-700 uppercase">Referidos / No Pauta</p>
-          <p id="kpiLeadRef" class="text-xl font-extrabold text-orange-800 mt-0.5 tabular-nums">0</p>
+        <div class="bg-rose-50 p-3.5 rounded-2xl border border-rose-200 shadow-sm">
+          <p class="text-[10px] font-bold text-rose-700 uppercase">Desistieron</p>
+          <p id="kpiLeadDesistio" class="text-xl font-extrabold text-rose-800 mt-0.5 tabular-nums">0</p>
         </div>
-        <div class="bg-pink-50 p-3.5 rounded-2xl border border-pink-200 shadow-sm">
-          <p class="text-[10px] font-bold text-pink-700 uppercase">Con @usuario (Sin tel)</p>
-          <p id="kpiLeadArroba" class="text-xl font-extrabold text-pink-800 mt-0.5 tabular-nums">0</p>
+        <div class="bg-orange-50 p-3.5 rounded-2xl border border-orange-200 shadow-sm">
+          <p class="text-[10px] font-bold text-orange-700 uppercase">Ref. / @usuario</p>
+          <p class="text-lg font-extrabold text-orange-800 mt-0.5 tabular-nums"><span id="kpiLeadRef">0</span> <span class="text-pink-600 text-xs font-bold">/ @<span id="kpiLeadArroba">0</span></span></p>
         </div>
       </section>
 
@@ -301,7 +309,7 @@
                 <th class="py-3.5 px-3">Asesora</th>
                 <th class="py-3.5 px-3">Teléfono / @usuario</th>
                 <th class="py-3.5 px-3">Nombre</th>
-                <th class="py-3.5 px-3">Ecografía</th>
+                <th class="py-3.5 px-3">Servicio / Paquete</th>
                 <th class="py-3.5 px-3">Ciudad</th>
                 <th class="py-3.5 px-3">Observaciones</th>
                 <th class="py-3.5 px-3 text-center">Meta</th>
@@ -356,13 +364,8 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Ecografía *</label>
-            <select required id="lEco" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
-              <option value="ABDOMINAL">ABDOMINAL</option>
-              <option value="TRANSVAGINAL">TRANSVAGINAL</option>
-              <option value="PROSTATA">PRÓSTATA</option>
-              <option value="OTRA">OTRA</option>
-            </select>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Servicio / Paquete *</label>
+            <select required id="lEco" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Ciudad *</label>
@@ -374,8 +377,10 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Estado / Color</label>
             <select id="lEstado" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
-              <option value="seguimiento">🟡 Seguimiento / Info enviada</option>
-              <option value="agendo">🟢 Agendó</option>
+              <option value="nuevo">⚪ Nuevo (En blanco)</option>
+              <option value="seguimiento">🟡 Info enviada / No agendó</option>
+              <option value="agendo">🟢 Agendó (Enviar a Agenda)</option>
+              <option value="desistio">🔴 Desistió / Dijo que no</option>
               <option value="referido">🟠 Referido / No es de pauta</option>
             </select>
           </div>
@@ -644,6 +649,7 @@
       if (txt.startsWith("@")) return "";
       const digits = txt.replace(/\D/g, "");
       if (digits.length < 7) return "";
+      if (txt.startsWith("+")) return digits;
       return digits.startsWith("57") && digits.length >= 12 ? digits : `57${digits}`;
     }
 
@@ -692,7 +698,7 @@
       const eventId = `lead_base_${lead.id || Date.now()}`;
       if (typeof fbq === "function") {
         fbq("track", "Lead", {
-          content_name: `Base WhatsApp - ${lead.eco || "ECOGRAFIA"}`
+          content_name: `Base WhatsApp - ${lead.eco || "SERVICIO"}`
         }, { eventID: eventId });
       }
 
@@ -708,7 +714,7 @@
           nombre: (lead.nombre || "").trim().toLowerCase(),
           ciudad: (lead.ciudad || "bucaramanga").trim().toLowerCase(),
           valor: 0,
-          servicio: lead.eco || "ECOGRAFIA"
+          servicio: lead.eco || "SERVICIO"
         })
       }).catch(err => console.error("Error enviando Lead a Meta CAPI:", err));
       return true;
@@ -725,6 +731,7 @@
       { nombre: "DETALLE ANATÓMICO", precio: 200000 },
       { nombre: "CONSULTA", precio: 80000 },
       { nombre: "FLEBOTERAPIA", precio: 160000 },
+      { nombre: "SUEROTERAPIA", precio: 150000 },
       { nombre: "OTRO PAQUETE", precio: 0 }
     ];
 
@@ -819,8 +826,10 @@
     };
 
     const ESTILOS_LEAD = {
+      nuevo:       "bg-white hover:bg-slate-50",
       seguimiento: "bg-amber-100/90 hover:bg-amber-100",
       agendo:      "bg-emerald-100/90 hover:bg-emerald-100",
+      desistio:    "bg-rose-100/90 hover:bg-rose-100",
       referido:    "bg-orange-100/90 hover:bg-orange-100"
     };
 
@@ -836,6 +845,24 @@
         `<option value="${p.nombre}">${p.precio > 0 ? `${p.nombre} — $${Number(p.precio).toLocaleString("es-CO")}` : p.nombre}</option>`
       ).join("");
       if ([...fPaquete.options].some(o => o.value === valActual)) fPaquete.value = valActual;
+
+      // Sincroniza dinámicamente el selector de Servicio / Paquete en la Base
+      const lEco = document.getElementById("lEco");
+      if (lEco) {
+        const valEco = lEco.value;
+        lEco.innerHTML = paquetes.map(p =>
+          `<option value="${p.nombre}">${p.nombre}</option>`
+        ).join("");
+        if ([...lEco.options].some(o => o.value === valEco)) lEco.value = valEco;
+      }
+
+      const filtroLeadEco = document.getElementById("filtroLeadEco");
+      if (filtroLeadEco) {
+        const valFiltroEco = filtroLeadEco.value;
+        filtroLeadEco.innerHTML = `<option value="TODAS">Todos</option>` +
+          paquetes.map(p => `<option value="${p.nombre}">${p.nombre}</option>`).join("");
+        if ([...filtroLeadEco.options].some(o => o.value === valFiltroEco)) filtroLeadEco.value = valFiltroEco;
+      }
 
       document.getElementById("listaPaquetesUI").innerHTML = paquetes.length === 0
         ? `<p class="text-xs text-slate-400 text-center py-4">No hay paquetes registrados. Agrega uno arriba.</p>`
@@ -1127,8 +1154,8 @@
         if (c.tel?.startsWith("@")) {
           contactoHTML = `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-pink-50 text-pink-700 border border-pink-200">${c.tel}</span>`;
         } else if (c.tel) {
-          const num = c.tel.replace(/\D/g, "");
-          contactoHTML = `<a href="https://wa.me/57${num}" target="_blank" class="text-emerald-700 hover:underline font-bold tabular-nums">${c.tel}</a>`;
+          const tel = limpiarTelefonoCO(c.tel);
+          contactoHTML = `<a href="https://wa.me/${tel}" target="_blank" class="text-emerald-700 hover:underline font-bold tabular-nums">${c.tel}</a>`;
         }
 
         const tr = document.createElement("tr");
@@ -1213,7 +1240,7 @@
         const okMes = !mes || mesL === mes;
         const okAse = asesor === "TODAS" || l.asesor === asesor;
         const okCiu = ciudad === "TODAS" || (l.ciudad || "BUCARAMANGA") === ciudad;
-        const okEst = estado === "TODOS" || l.estado === estado;
+        const okEst = estado === "TODOS" || (l.estado || "nuevo") === estado;
         const okEco = eco === "TODAS" || l.eco === eco;
         const okTxt = `${l.contacto} ${l.nombre} ${l.eco} ${l.ciudad} ${l.obs}`.toLowerCase().includes(txt);
         return okMes && okAse && okCiu && okEst && okEco && okTxt;
@@ -1226,12 +1253,14 @@
       const empty = document.getElementById("emptyStateLeads");
       tbody.innerHTML = "";
 
-      let seg = 0, agendo = 0, ref = 0, arrobas = 0;
+      let nuevo = 0, seg = 0, agendo = 0, desistio = 0, ref = 0, arrobas = 0;
 
       lista.forEach(l => {
-        const est = l.estado || "seguimiento";
+        const est = l.estado || "nuevo";
+        if (est === "nuevo") nuevo++;
         if (est === "seguimiento") seg++;
         if (est === "agendo") agendo++;
+        if (est === "desistio") desistio++;
         if (est === "referido") ref++;
         const esArroba = (l.contacto || "").startsWith("@");
         if (esArroba) arrobas++;
@@ -1253,13 +1282,15 @@
             : `<button onclick="reenviarLeadAMeta('${l.id}')" class="text-[10px] font-bold text-blue-600 hover:underline">Enviar</button>`;
 
         const tr = document.createElement("tr");
-        tr.className = `transition-colors ${ESTILOS_LEAD[est] || ESTILOS_LEAD.seguimiento}`;
+        tr.className = `transition-colors ${ESTILOS_LEAD[est] || ESTILOS_LEAD.nuevo}`;
         tr.innerHTML = `
           <td class="py-2.5 px-3 whitespace-nowrap text-xs font-bold text-slate-900 tabular-nums">${l.fecha || ""}</td>
           <td class="py-2.5 px-3 whitespace-nowrap">
             <div class="flex items-center justify-center gap-1.5">
-              <button title="Amarillo: Seguimiento / Info enviada" onclick="pintarLead('${l.id}', 'seguimiento')" class="w-5 h-5 rounded-full border-2 transition ${est === 'seguimiento' ? 'bg-amber-400 border-amber-700 scale-110' : 'bg-amber-100 border-amber-300'}"></button>
-              <button title="Verde: Agendó" onclick="pintarLead('${l.id}', 'agendo')" class="w-5 h-5 rounded-full border-2 transition ${est === 'agendo' ? 'bg-emerald-500 border-emerald-800 scale-110' : 'bg-emerald-100 border-emerald-300'}"></button>
+              <button title="Blanco: Nuevo" onclick="pintarLead('${l.id}', 'nuevo')" class="w-5 h-5 rounded-full border-2 transition ${est === 'nuevo' ? 'bg-slate-300 border-slate-700 scale-110' : 'bg-white border-slate-300'}"></button>
+              <button title="Amarillo: Info enviada / No agendó" onclick="pintarLead('${l.id}', 'seguimiento')" class="w-5 h-5 rounded-full border-2 transition ${est === 'seguimiento' ? 'bg-amber-400 border-amber-700 scale-110' : 'bg-amber-100 border-amber-300'}"></button>
+              <button title="Verde: Agendó (Enviar a Agenda)" onclick="pintarLead('${l.id}', 'agendo')" class="w-5 h-5 rounded-full border-2 transition ${est === 'agendo' ? 'bg-emerald-500 border-emerald-800 scale-110' : 'bg-emerald-100 border-emerald-300'}"></button>
+              <button title="Rojo: Desistió / Dijo que no" onclick="pintarLead('${l.id}', 'desistio')" class="w-5 h-5 rounded-full border-2 transition ${est === 'desistio' ? 'bg-rose-500 border-rose-800 scale-110' : 'bg-rose-100 border-rose-300'}"></button>
               <button title="Naranja: Referido / No es de pauta" onclick="pintarLead('${l.id}', 'referido')" class="w-5 h-5 rounded-full border-2 transition ${est === 'referido' ? 'bg-orange-500 border-orange-800 scale-110' : 'bg-orange-100 border-orange-300'}"></button>
             </div>
           </td>
@@ -1281,8 +1312,10 @@
 
       empty.classList.toggle("hidden", lista.length > 0);
       document.getElementById("kpiLeadTotal").textContent = lista.length;
+      document.getElementById("kpiLeadNuevo").textContent = nuevo;
       document.getElementById("kpiLeadSeg").textContent = seg;
       document.getElementById("kpiLeadAgendo").textContent = agendo;
+      document.getElementById("kpiLeadDesistio").textContent = desistio;
       document.getElementById("kpiLeadRef").textContent = ref;
       document.getElementById("kpiLeadArroba").textContent = arrobas;
     };
@@ -1294,7 +1327,7 @@
       document.getElementById("lFecha").value = new Date().toISOString().slice(0, 10);
       const selC = document.getElementById("lCiudad");
       if ([...selC.options].some(o => o.value === "BUCARAMANGA")) selC.value = "BUCARAMANGA";
-      document.getElementById("lEstado").value = "seguimiento";
+      document.getElementById("lEstado").value = "nuevo";
       document.getElementById("lOrigen").value = "PAUTA";
       document.getElementById("modalLead").classList.remove("hidden");
       document.getElementById("modalLead").classList.add("flex");
@@ -1312,7 +1345,17 @@
       document.getElementById("lAsesor").value = l.asesor || "";
       document.getElementById("lContacto").value = l.contacto || "";
       document.getElementById("lNombre").value = l.nombre || "";
-      document.getElementById("lEco").value = l.eco || "ABDOMINAL";
+
+      const selE = document.getElementById("lEco");
+      const ecoVal = (l.eco || "").toUpperCase();
+      if (ecoVal && ![...selE.options].some(o => o.value === ecoVal)) {
+        const optE = document.createElement("option");
+        optE.value = ecoVal;
+        optE.textContent = ecoVal;
+        selE.appendChild(optE);
+      }
+      if (ecoVal) selE.value = ecoVal;
+
       const selC = document.getElementById("lCiudad");
       const ciuVal = (l.ciudad || "BUCARAMANGA").toUpperCase();
       if ([...selC.options].some(o => o.value === ciuVal)) {
@@ -1324,7 +1367,7 @@
         selC.appendChild(opt);
         selC.value = ciuVal;
       }
-      document.getElementById("lEstado").value = l.estado || "seguimiento";
+      document.getElementById("lEstado").value = l.estado || "nuevo";
       document.getElementById("lOrigen").value = l.origen || "PAUTA";
       document.getElementById("lObs").value = l.obs || "";
       document.getElementById("modalLead").classList.remove("hidden");
@@ -1358,6 +1401,9 @@
     };
     window.pintarLead = async (id, estado) => {
       await updateDoc(doc(db, "leads_base_ecoalfa", id), { estado });
+      if (estado === "agendo") {
+        pasarLeadAAgenda(id);
+      }
     };
     window.reenviarLeadAMeta = async (id) => {
       const l = leads.find(x => x.id === id);
@@ -1382,9 +1428,9 @@
       document.getElementById("fTel").value = l.contacto || "";
       document.getElementById("fObs").value = l.obs || "";
       const mapEco = { ABDOMINAL: "ABDOMEN", TRANSVAGINAL: "TRANSVAGINAL", PROSTATA: "PRÓSTATA" };
-      const paq = mapEco[l.eco];
-      if (paq && [...document.getElementById("fPaquete").options].some(o => o.value === paq)) {
-        document.getElementById("fPaquete").value = paq;
+      const paqBuscado = mapEco[l.eco] || l.eco;
+      if (paqBuscado && [...document.getElementById("fPaquete").options].some(o => o.value === paqBuscado)) {
+        document.getElementById("fPaquete").value = paqBuscado;
         autoCompletarValor();
       }
       updateDoc(doc(db, "leads_base_ecoalfa", id), { estado: "agendo" });
@@ -1612,9 +1658,9 @@
     window.exportarCSVActivo = () => {
       if (tabActiva === "base") {
         const lista = obtenerLeadsFiltrados();
-        const headers = ["FECHA", "ESTADO", "ORIGEN", "ASESORA", "CONTACTO_WHATSAPP", "TELEFONO_LIMPIO_META", "NOMBRE", "ECOGRAFIA", "CIUDAD", "OBSERVACIONES", "ENVIADO_A_META"];
+        const headers = ["FECHA", "ESTADO", "ORIGEN", "ASESORA", "CONTACTO_WHATSAPP", "TELEFONO_LIMPIO_META", "NOMBRE", "SERVICIO_PAQUETE", "CIUDAD", "OBSERVACIONES", "ENVIADO_A_META"];
         const rows = lista.map(l => [
-          l.fecha, (l.estado || "").toUpperCase(), l.origen || "PAUTA", l.asesor,
+          l.fecha, (l.estado || "nuevo").toUpperCase(), l.origen || "PAUTA", l.asesor,
           `"${(l.contacto || "").replace(/"/g, '""')}"`, limpiarTelefonoCO(l.contacto),
           `"${(l.nombre || "").replace(/"/g, '""')}"`, l.eco, l.ciudad || "BUCARAMANGA",
           `"${(l.obs || "").replace(/"/g, '""')}"`, l.metaEnviado ? "SI" : "NO"
