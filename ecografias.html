@@ -1275,11 +1275,11 @@
     </div>
   </div>
 
-  <!-- Firebase + Videos de ecografías + Rotación WhatsApp -->
+  <!-- Firebase + Videos de ecografías + Rotación WhatsApp + Tracking Meta -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics.js";
-    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
     import { getDatabase, ref as dbRef, get, set, child } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -1302,6 +1302,28 @@
     const COLOMBIA_TIME_ZONE = "America/Bogota";
     function todayKeyCO() {
       return new Date().toLocaleDateString("en-CA", { timeZone: COLOMBIA_TIME_ZONE });
+    }
+
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : "";
+    }
+
+    // Captura de parámetros Meta (fbclid -> fbc, _fbp) para mejorar coincidencia de eventos
+    const urlParams = new URLSearchParams(window.location.search);
+    const fbclid = urlParams.get("fbclid") || "";
+    let fbc = getCookie("_fbc") || sessionStorage.getItem("eco_fbc") || localStorage.getItem("eco_fbc") || "";
+    if (fbclid && !fbc) {
+      fbc = `fb.1.${Date.now()}.${fbclid}`;
+    }
+    if (fbc) {
+      sessionStorage.setItem("eco_fbc", fbc);
+      try { localStorage.setItem("eco_fbc", fbc); } catch (_) {}
+    }
+    const fbp = getCookie("_fbp") || "";
+
+    function makeEventId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     }
 
     // Rotación automática diaria de los 3 números de WhatsApp
@@ -1331,19 +1353,21 @@
           content_name: `Ecoalfa Bucaramanga - Ecografía ${NOMBRES_ECO[tipo] || tipo}`,
           content_category: 'ecografia',
           content_type: 'product'
-        });
+        }, { eventID: makeEventId('vc') });
       }
       logEvent(analytics, 'view_ecografia', { ecografia: tipo });
     }
 
     window.agendar = function(tipo, plan, precio) {
+      const eventId = makeEventId('lead');
+
       // 1. Disparo de evento Lead en Meta Pixel
       if (typeof fbq === 'function') {
         fbq('track', 'Lead', {
           content_name: `Ecoalfa Bucaramanga - ${tipo} - ${plan}`,
           value: precio,
           currency: 'COP'
-        });
+        }, { eventID: eventId });
       }
 
       // 2. Registro en Firebase Analytics
@@ -1351,12 +1375,13 @@
         sede: 'bucaramanga',
         ecografia: tipo,
         plan: plan,
-        valor: precio
+        valor: precio,
+        event_id: eventId
       });
 
       // 3. Tracking propio de clicks en WhatsApp
       if (typeof trackWhatsAppClick === 'function') {
-        trackWhatsAppClick(plan, tipo);
+        trackWhatsAppClick(plan, tipo, eventId);
       }
 
       // 4. Redirección al WhatsApp asignado hoy para esa ecografía
@@ -1370,15 +1395,27 @@
       }
     };
 
-    // Botón flotante: cotización genérica por WhatsApp (rota número cada día)
+    // Botón flotante: cotización genérica por WhatsApp (rota número cada día) + Lead en Meta Pixel
     const waFloat = document.getElementById('wa-float');
     if (waFloat) {
       const telFloat = numeros[diaDelAno % 3];
       const msgFloat = 'Hola Ecoalfa, quiero cotizar una ecografía sin compromiso.';
       waFloat.href = `https://wa.me/${telFloat}?text=${encodeURIComponent(msgFloat)}`;
       waFloat.addEventListener('click', () => {
+        const eventId = makeEventId('lead_float');
+        if (typeof fbq === 'function') {
+          fbq('track', 'Lead', {
+            content_name: 'Ecoalfa Bucaramanga - Botón flotante - Cotiza sin compromiso'
+          }, { eventID: eventId });
+        }
+        logEvent(analytics, 'click_whatsapp_lead', {
+          sede: 'bucaramanga',
+          ecografia: 'cotiza_flotante',
+          plan: 'Cotiza sin compromiso',
+          event_id: eventId
+        });
         if (typeof trackWhatsAppClick === 'function') {
-          trackWhatsAppClick('Botón flotante', 'cotiza sin compromiso');
+          trackWhatsAppClick('Botón flotante', 'cotiza sin compromiso', eventId);
         }
       });
     }
@@ -1538,7 +1575,6 @@
           }
         });
         v.addEventListener('loadeddata', () => {
-          // Mostrar el botón de play cuando el video esté cargado
           const container = v.parentElement;
           if (container.dataset.started) return;
           const btn = container.querySelector('.video-play-btn');
@@ -1607,7 +1643,7 @@
       const source = params.get("utm_source") || "";
       const medium = params.get("utm_medium") || "";
       const campaign = params.get("utm_campaign") || "";
-      const isFbInsta = /facebook|instagram|fb/i.test(source);
+      const isFbInsta = /facebook|instagram|fb/i.test(source) || Boolean(fbclid);
       const origin = isFbInsta ? "facebook_ads" : "other";
       
       let vid = sessionStorage.getItem("eco_vid");
@@ -1620,7 +1656,6 @@
       const userAgent = navigator.userAgent || "";
       const referer = document.referrer || "";
       
-      // Obtener IP aproximada usando un servicio gratuito
       let ip = "N/A";
       try {
         const ipResponse = await fetch("https://api.ipify.org?format=json");
@@ -1639,11 +1674,13 @@
         referer,
         ip,
         utm: { source, medium, campaign },
-        origin
+        origin,
+        fbc: fbc || "",
+        fbp: fbp || ""
       };
 
       // Guardar en RTDB (visits diarias por fecha)
-      const today = todayKeyCO(); // YYYY-MM-DD (America/Bogota)
+      const today = todayKeyCO();
       try {
         await set(dbRef(rtdb, `visits/${today}/${vid}`), visitData);
       } catch (e) {
@@ -1652,7 +1689,6 @@
 
       // Guardar en Firestore (historial completo para admin)
       try {
-        const { addDoc, collection } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
         await addDoc(collection(db, "visits"), visitData);
       } catch (e) {
         console.warn("Error guardando visita en Firestore:", e);
@@ -1660,16 +1696,19 @@
     })();
 
     // Tracking de clicks en WhatsApp
-    window.trackWhatsAppClick = async function(buttonName, buttonContext = "") {
+    window.trackWhatsAppClick = async function(buttonName, buttonContext = "", eventId = "") {
       const vid = sessionStorage.getItem("eco_vid") || "unknown";
       const clickData = {
         page: "ecografias",
         buttonName,
         buttonContext,
+        eventId,
         timestamp: Date.now(),
         vid,
         device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Móvil" : "Desktop",
-        referer: document.referrer || ""
+        referer: document.referrer || "",
+        fbc: sessionStorage.getItem("eco_fbc") || fbc || "",
+        fbp: getCookie("_fbp") || fbp || ""
       };
 
       // Guardar en RTDB
@@ -1682,7 +1721,6 @@
 
       // Guardar en Firestore
       try {
-        const { addDoc, collection } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
         await addDoc(collection(db, "whatsappClicks"), clickData);
       } catch (e) {
         console.warn("Error guardando click en Firestore:", e);
