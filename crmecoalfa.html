@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EcoAlfa CRM Pro — 100% Dinámico + Meta Pixel</title>
+  <title>EcoAlfa CRM Pro — Agenda + Base WhatsApp + Meta Pixel</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -44,8 +44,8 @@
             <span id="statusText">Conectando a Firebase...</span>
           </span>
         </div>
-        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Control de Agenda, Horarios, Paquetes y Ventas Post</h1>
-        <p id="subtituloRuta" class="text-xs text-slate-500 mt-0.5">Selecciona un mes y una ruta/municipio para gestionar la agenda.</p>
+        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Control de Agenda, Base WhatsApp y Ventas Post</h1>
+        <p id="subtituloRuta" class="text-xs text-slate-500 mt-0.5">Selecciona una pestaña para gestionar las citas o la Base de Leads de WhatsApp.</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -58,8 +58,14 @@
         <button onclick="abrirModalRutas()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-3.5 py-2 rounded-xl transition">
           + Rutas y Horarios
         </button>
-        <button onclick="exportarCSV()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+        <button onclick="abrirModalCiudades()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+          + Ciudades
+        </button>
+        <button id="btnExportar" onclick="exportarCSVActivo()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-3.5 py-2 rounded-xl transition">
           Exportar CSV
+        </button>
+        <button onclick="abrirModalLead()" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+          + Nuevo Lead (Base)
         </button>
         <button onclick="abrirModalCita()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
           + Nueva Cita
@@ -67,120 +73,332 @@
       </div>
     </header>
 
-    <!-- Selector de Mes y Filtros -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Mes de Gestión</label>
-        <input type="month" id="filtroMes" onchange="renderizar()"
-               class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-      </div>
-      <div class="lg:col-span-2">
-        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Ruta / Municipio</label>
-        <select id="filtroRuta" onchange="renderizar()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-          <option value="TODAS">Todas las rutas del mes</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Asesora</label>
-        <select id="filtroAsesor" onchange="renderizar()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-          <option value="TODAS">Todas</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Color / Estado</label>
-        <select id="filtroColor" onchange="renderizar()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-          <option value="TODOS">Todos los colores</option>
-          <option value="agendado">⚪ Agendado</option>
-          <option value="amarillo">🟡 Confirmado (1 día antes)</option>
-          <option value="verde">🟢 Asistió / Compró</option>
-          <option value="rojo">🔴 No asistió</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Buscar</label>
-        <input type="text" id="buscador" onkeyup="renderizar()" placeholder="Paciente, tel, @IG..."
-               class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-      </div>
-    </section>
+    <!-- Selector de Pestañas -->
+    <nav class="flex flex-wrap gap-2 mb-5">
+      <button id="tabBtnAgenda" onclick="cambiarTab('agenda')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold transition bg-slate-900 text-white shadow-sm">
+        📅 Agenda y Ventas
+      </button>
+      <button id="tabBtnBase" onclick="cambiarTab('base')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">
+        📥 Base WhatsApp (Leads) <span id="badgeLeadsCount" class="ml-1.5 px-2 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800">0</span>
+      </button>
+    </nav>
 
-    <!-- Leyenda visual del semáforo -->
-    <section class="flex flex-wrap items-center gap-3 mb-4 text-xs font-semibold text-slate-600 px-1">
-      <span class="uppercase text-[10px] font-extrabold text-slate-400 tracking-wider">Semáforo de filas:</span>
-      <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-full">
-        <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Agendado
-      </span>
-      <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-full">
-        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amarillo: Confirmado
-      </span>
-      <span class="inline-flex items-center gap-1.5 bg-emerald-100 border border-emerald-300 text-emerald-900 px-2.5 py-1 rounded-full">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Verde: Sí asistió / Compró (envía Purchase a Meta)
-      </span>
-      <span class="inline-flex items-center gap-1.5 bg-rose-100 border border-rose-300 text-rose-900 px-2.5 py-1 rounded-full">
-        <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Rojo: No asistió
-      </span>
-    </section>
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: AGENDA Y VENTAS                                -->
+    <!-- ========================================================= -->
+    <div id="vistaAgenda">
+      <!-- Selector de Mes y Filtros -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Mes de Gestión</label>
+          <input type="month" id="filtroMes" onchange="renderizar()"
+                 class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Ruta / Municipio</label>
+          <select id="filtroRuta" onchange="renderizar()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="TODAS">Todas las rutas del mes</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Asesora</label>
+          <select id="filtroAsesor" onchange="renderizar()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="TODAS">Todas</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Color / Estado</label>
+          <select id="filtroColor" onchange="renderizar()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="TODOS">Todos los colores</option>
+            <option value="agendado">⚪ Agendado</option>
+            <option value="amarillo">🟡 Confirmado (1 día antes)</option>
+            <option value="verde">🟢 Asistió / Compró</option>
+            <option value="rojo">🔴 No asistió</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Buscar</label>
+          <input type="text" id="buscador" onkeyup="renderizar()" placeholder="Paciente, tel, @usuario..."
+                 class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+      </section>
 
-    <!-- KPIs Financieros y Operativos -->
-    <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-5">
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-[10px] font-bold text-slate-400 uppercase">Agendados</p>
-        <p id="kpiTotal" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">0</p>
-      </div>
-      <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 shadow-sm">
-        <p class="text-[10px] font-bold text-amber-700 uppercase">Confirmados</p>
-        <p id="kpiAmarillo" class="text-xl font-extrabold text-amber-800 mt-0.5 tabular-nums">0</p>
-      </div>
-      <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 shadow-sm">
-        <p class="text-[10px] font-bold text-emerald-700 uppercase">Asistieron</p>
-        <p id="kpiVerde" class="text-xl font-extrabold text-emerald-800 mt-0.5 tabular-nums">0</p>
-      </div>
-      <div class="bg-rose-50 p-3.5 rounded-2xl border border-rose-200 shadow-sm">
-        <p class="text-[10px] font-bold text-rose-700 uppercase">No Asistieron</p>
-        <p id="kpiRojo" class="text-xl font-extrabold text-rose-800 mt-0.5 tabular-nums">0</p>
-      </div>
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-[10px] font-bold text-slate-500 uppercase">Venta Paquetes</p>
-        <p id="kpiPaquetes" class="text-lg font-extrabold text-slate-900 mt-0.5 tabular-nums">$0</p>
-      </div>
-      <div class="bg-indigo-50 p-3.5 rounded-2xl border border-indigo-200 shadow-sm">
-        <p class="text-[10px] font-bold text-indigo-700 uppercase">Venta Medicamentos</p>
-        <p id="kpiPostValor" class="text-lg font-extrabold text-indigo-800 mt-0.5 tabular-nums">$0</p>
-      </div>
-      <div class="bg-slate-900 text-white p-3.5 rounded-2xl shadow-sm col-span-2 md:col-span-1">
-        <p class="text-[10px] font-bold text-slate-400 uppercase">Total General (COP)</p>
-        <p id="kpiTotalGeneral" class="text-xl font-extrabold text-emerald-400 mt-0.5 tabular-nums">$0</p>
-      </div>
-    </section>
+      <!-- Leyenda visual del semáforo -->
+      <section class="flex flex-wrap items-center gap-3 mb-4 text-xs font-semibold text-slate-600 px-1">
+        <span class="uppercase text-[10px] font-extrabold text-slate-400 tracking-wider">Semáforo de filas:</span>
+        <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Agendado
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amarillo: Confirmado
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-emerald-100 border border-emerald-300 text-emerald-900 px-2.5 py-1 rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Verde: Sí asistió / Compró (envía Purchase a Meta)
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-rose-100 border border-rose-300 text-rose-900 px-2.5 py-1 rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Rojo: No asistió
+        </span>
+      </section>
 
-    <!-- Resumen por Asesora -->
-    <section id="resumenAsesoras" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5"></section>
+      <!-- KPIs Financieros y Operativos -->
+      <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-5">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Agendados</p>
+          <p id="kpiTotal" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">0</p>
+        </div>
+        <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 shadow-sm">
+          <p class="text-[10px] font-bold text-amber-700 uppercase">Confirmados</p>
+          <p id="kpiAmarillo" class="text-xl font-extrabold text-amber-800 mt-0.5 tabular-nums">0</p>
+        </div>
+        <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 shadow-sm">
+          <p class="text-[10px] font-bold text-emerald-700 uppercase">Asistieron</p>
+          <p id="kpiVerde" class="text-xl font-extrabold text-emerald-800 mt-0.5 tabular-nums">0</p>
+        </div>
+        <div class="bg-rose-50 p-3.5 rounded-2xl border border-rose-200 shadow-sm">
+          <p class="text-[10px] font-bold text-rose-700 uppercase">No Asistieron</p>
+          <p id="kpiRojo" class="text-xl font-extrabold text-rose-800 mt-0.5 tabular-nums">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[10px] font-bold text-slate-500 uppercase">Venta Paquetes</p>
+          <p id="kpiPaquetes" class="text-lg font-extrabold text-slate-900 mt-0.5 tabular-nums">$0</p>
+        </div>
+        <div class="bg-indigo-50 p-3.5 rounded-2xl border border-indigo-200 shadow-sm">
+          <p class="text-[10px] font-bold text-indigo-700 uppercase">Venta Medicamentos</p>
+          <p id="kpiPostValor" class="text-lg font-extrabold text-indigo-800 mt-0.5 tabular-nums">$0</p>
+        </div>
+        <div class="bg-slate-900 text-white p-3.5 rounded-2xl shadow-sm col-span-2 md:col-span-1">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Total General (COP)</p>
+          <p id="kpiTotalGeneral" class="text-xl font-extrabold text-emerald-400 mt-0.5 tabular-nums">$0</p>
+        </div>
+      </section>
 
-    <!-- Tabla Principal -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
-              <th class="py-3.5 px-3">Fecha / Ruta</th>
-              <th class="py-3.5 px-2">Hora</th>
-              <th class="py-3.5 px-3 text-center">Pintar Fila</th>
-              <th class="py-3.5 px-3">Asesor</th>
-              <th class="py-3.5 px-3">Paciente</th>
-              <th class="py-3.5 px-3">Teléfono / IG</th>
-              <th class="py-3.5 px-3">Paquete</th>
-              <th class="py-3.5 px-3 text-right">Valor Paq.</th>
-              <th class="py-3.5 px-3 text-right">Compra Post ($)</th>
-              <th class="py-3.5 px-3">Observaciones</th>
-              <th class="py-3.5 px-3 text-center">Acción</th>
-            </tr>
-          </thead>
-          <tbody id="tablaBody" class="divide-y divide-slate-200 text-sm"></tbody>
-        </table>
+      <!-- Resumen por Asesora -->
+      <section id="resumenAsesoras" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5"></section>
+
+      <!-- Tabla Principal Agenda -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3.5 px-3">Fecha / Ruta</th>
+                <th class="py-3.5 px-2">Hora</th>
+                <th class="py-3.5 px-3 text-center">Pintar Fila</th>
+                <th class="py-3.5 px-3">Asesor</th>
+                <th class="py-3.5 px-3">Paciente</th>
+                <th class="py-3.5 px-3">Teléfono / @</th>
+                <th class="py-3.5 px-3">Paquete</th>
+                <th class="py-3.5 px-3 text-right">Valor Paq.</th>
+                <th class="py-3.5 px-3 text-right">Compra Post ($)</th>
+                <th class="py-3.5 px-3">Observaciones</th>
+                <th class="py-3.5 px-3 text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tablaBody" class="divide-y divide-slate-200 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="hidden py-12 text-center text-slate-400 text-sm">
+          No hay citas registradas para este mes y filtros. Haz clic en <strong>+ Nueva Cita</strong> para empezar.
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: BASE WHATSAPP (LEADS)                          -->
+    <!-- ========================================================= -->
+    <div id="vistaBase" class="hidden">
+      <!-- Filtros Base -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Mes</label>
+          <input type="month" id="filtroLeadMes" onchange="renderizarLeads()"
+                 class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 bg-slate-50 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Asesora</label>
+          <select id="filtroLeadAsesor" onchange="renderizarLeads()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <option value="TODAS">Todas</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Ciudad</label>
+          <select id="filtroLeadCiudad" onchange="renderizarLeads()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <option value="TODAS">Todas</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Estado</label>
+          <select id="filtroLeadEstado" onchange="renderizarLeads()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <option value="TODOS">Todos</option>
+            <option value="seguimiento">🟡 Seguimiento / Info enviada</option>
+            <option value="agendo">🟢 Agendó</option>
+            <option value="referido">🟠 Referido / No es de pauta</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Ecografía</label>
+          <select id="filtroLeadEco" onchange="renderizarLeads()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <option value="TODAS">Todas</option>
+            <option value="ABDOMINAL">ABDOMINAL</option>
+            <option value="TRANSVAGINAL">TRANSVAGINAL</option>
+            <option value="PROSTATA">PRÓSTATA</option>
+            <option value="OTRA">OTRA</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Buscar en Base</label>
+          <input type="text" id="buscadorLeads" onkeyup="renderizarLeads()" placeholder="Tel, @usuario, nombre..."
+                 class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+        </div>
+      </section>
+
+      <!-- Leyenda Base -->
+      <section class="flex flex-wrap items-center gap-3 mb-4 text-xs font-semibold text-slate-600 px-1">
+        <span class="uppercase text-[10px] font-extrabold text-slate-400 tracking-wider">Semáforo Base:</span>
+        <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amarillo: Seguimiento / Se deja info
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-emerald-100 border border-emerald-300 text-emerald-900 px-2.5 py-1 rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Verde: Agendó (pásalo a Agenda)
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-orange-100 border border-orange-300 text-orange-900 px-2.5 py-1 rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Naranja: Referido / No es de pauta (no envía Lead a Meta)
+        </span>
+      </section>
+
+      <!-- KPIs Base -->
+      <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Total Leads</p>
+          <p id="kpiLeadTotal" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">0</p>
+        </div>
+        <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 shadow-sm">
+          <p class="text-[10px] font-bold text-amber-700 uppercase">En Seguimiento</p>
+          <p id="kpiLeadSeg" class="text-xl font-extrabold text-amber-800 mt-0.5 tabular-nums">0</p>
+        </div>
+        <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 shadow-sm">
+          <p class="text-[10px] font-bold text-emerald-700 uppercase">Agendaron</p>
+          <p id="kpiLeadAgendo" class="text-xl font-extrabold text-emerald-800 mt-0.5 tabular-nums">0</p>
+        </div>
+        <div class="bg-orange-50 p-3.5 rounded-2xl border border-orange-200 shadow-sm">
+          <p class="text-[10px] font-bold text-orange-700 uppercase">Referidos / No Pauta</p>
+          <p id="kpiLeadRef" class="text-xl font-extrabold text-orange-800 mt-0.5 tabular-nums">0</p>
+        </div>
+        <div class="bg-pink-50 p-3.5 rounded-2xl border border-pink-200 shadow-sm">
+          <p class="text-[10px] font-bold text-pink-700 uppercase">Con @usuario (Sin tel)</p>
+          <p id="kpiLeadArroba" class="text-xl font-extrabold text-pink-800 mt-0.5 tabular-nums">0</p>
+        </div>
+      </section>
+
+      <!-- Tabla Base WhatsApp -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3.5 px-3">Día / Fecha</th>
+                <th class="py-3.5 px-3 text-center">Estado</th>
+                <th class="py-3.5 px-3">Asesora</th>
+                <th class="py-3.5 px-3">Teléfono / @usuario</th>
+                <th class="py-3.5 px-3">Nombre</th>
+                <th class="py-3.5 px-3">Ecografía</th>
+                <th class="py-3.5 px-3">Ciudad</th>
+                <th class="py-3.5 px-3">Observaciones</th>
+                <th class="py-3.5 px-3 text-center">Meta</th>
+                <th class="py-3.5 px-3 text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tablaLeadsBody" class="divide-y divide-slate-200 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="emptyStateLeads" class="hidden py-12 text-center text-slate-400 text-sm">
+          No hay registros en la Base para este mes y filtros. Haz clic en <strong>+ Nuevo Lead (Base)</strong> para empezar.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL: Nuevo / Editar Lead (Base WhatsApp) -->
+  <div id="modalLead" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 id="tituloModalLead" class="text-lg font-extrabold text-slate-900">Registrar Lead en Base</h2>
+          <p class="text-[11px] text-slate-500">Si es de pauta y tiene número real, se enviará como <strong>Lead</strong> a Meta (no Purchase).</p>
+        </div>
+        <button onclick="cerrarModalLead()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
-      <div id="emptyState" class="hidden py-12 text-center text-slate-400 text-sm">
-        No hay citas registradas para este mes y filtros. Haz clic en <strong>+ Nueva Cita</strong> para empezar.
-      </div>
-    </section>
+      <form id="formLead" onsubmit="guardarLead(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="leadEditId">
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Fecha *</label>
+            <input required id="lFecha" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Asesora *</label>
+            <select required id="lAsesor" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono o @usuario *</label>
+            <input required id="lContacto" type="text" placeholder="3177101778 o @mariaabarreto" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            <p class="text-[10px] text-slate-400 mt-0.5">Si empieza por @ se guarda interno y no se envía a Meta.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nombre del Prospecto</label>
+            <input id="lNombre" type="text" placeholder="Ej: WILLIAM DE LA VEGA" class="w-full border border-slate-300 rounded-xl px-3 py-2 uppercase">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ecografía *</label>
+            <select required id="lEco" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
+              <option value="ABDOMINAL">ABDOMINAL</option>
+              <option value="TRANSVAGINAL">TRANSVAGINAL</option>
+              <option value="PROSTATA">PRÓSTATA</option>
+              <option value="OTRA">OTRA</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ciudad *</label>
+            <select required id="lCiudad" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Estado / Color</label>
+            <select id="lEstado" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+              <option value="seguimiento">🟡 Seguimiento / Info enviada</option>
+              <option value="agendo">🟢 Agendó</option>
+              <option value="referido">🟠 Referido / No es de pauta</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Origen</label>
+            <select id="lOrigen" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+              <option value="PAUTA">Pauta Meta (Ads)</option>
+              <option value="REFERIDO">Referido / Orgánico</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Observaciones</label>
+          <input id="lObs" type="text" placeholder="Ej: SE DEJA INF, NO RESPONDE, POR EMBARAZO..." class="w-full border border-slate-300 rounded-xl px-3 py-2 uppercase">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="cerrarModalLead()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-medium">Cancelar</button>
+          <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl shadow-sm">Guardar Lead</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- MODAL: Nueva / Editar Cita -->
@@ -223,7 +441,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono (10 dígitos) o @IG</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono (10 dígitos) o @usuario</label>
             <input id="fTel" type="text" placeholder="3101234567 o @usuario" class="w-full border border-slate-300 rounded-xl px-3 py-2">
           </div>
           <div>
@@ -265,7 +483,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Gestionar Paquetes y Precios (100% Dinámico) -->
+  <!-- MODAL: Gestionar Paquetes y Precios -->
   <div id="modalPaquetes" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between mb-3">
@@ -296,7 +514,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Gestionar Rutas y Horarios (100% Dinámico) -->
+  <!-- MODAL: Gestionar Rutas y Horarios -->
   <div id="modalRutas" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full p-6 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between mb-3">
@@ -353,7 +571,27 @@
     </div>
   </div>
 
-  <!-- MODAL: Gestionar Asesoras (100% Dinámico) -->
+  <!-- MODAL: Gestionar Ciudades (100% Dinámico) -->
+  <div id="modalCiudades" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Ciudades Habilitadas</h2>
+          <p class="text-xs text-slate-500">Agrega o elimina ciudades para estandarizar la Base y los envíos a Meta.</p>
+        </div>
+        <button onclick="cerrarModalCiudades()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+
+      <form onsubmit="crearCiudad(event)" class="flex gap-2 mb-4">
+        <input required id="cNombre" type="text" placeholder="Ej: BARRANCABERMEJA" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm uppercase font-semibold">
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">+ Agregar</button>
+      </form>
+
+      <div class="overflow-y-auto flex-1 space-y-2 pr-1" id="listaCiudadesUI"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Gestionar Asesoras -->
   <div id="modalAsesoras" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between mb-3">
@@ -393,39 +631,89 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const citasRef = collection(db, "citas_ecoalfa");
+    const leadsRef = collection(db, "leads_base_ecoalfa");
     const rutasRef = collection(db, "rutas_ecoalfa");
+    const ciudadesRef = collection(db, "ciudades_ecoalfa");
     const asesorasRef = collection(db, "asesoras_ecoalfa");
     const paquetesRef = collection(db, "paquetes_ecoalfa");
+
+    // --- Utilidades de limpieza para Meta (ignora @usuarios y texto no numérico) ---
+    function limpiarTelefonoCO(raw) {
+      if (!raw) return "";
+      const txt = String(raw).trim();
+      if (txt.startsWith("@")) return "";
+      const digits = txt.replace(/\D/g, "");
+      if (digits.length < 7) return "";
+      return digits.startsWith("57") && digits.length >= 12 ? digits : `57${digits}`;
+    }
+
+    function extraerCiudadDeRuta(rutaStr) {
+      if (!rutaStr) return "bucaramanga";
+      return String(rutaStr).replace(/^(BRIGADA|ECO|FLEBO)\s+/i, "").trim().toLowerCase() || "bucaramanga";
+    }
 
     function enviarCompraAMeta(cita) {
       const totalCOP = Number(cita.valor || 0) + Number(cita.valorPost || 0);
       const servicio = cita.paquete || "ECOGRAFIA";
-      const telefono = cita.tel && !cita.tel.startsWith("@") ? cita.tel : "";
+      const telefono = limpiarTelefonoCO(cita.tel);
+      const ciudad = extraerCiudadDeRuta(cita.ruta);
+      const eventId = `pur_${cita.id || Date.now()}`;
 
-      // 1. Envío por Píxel (Navegador)
       if (typeof fbq === "function") {
         fbq("track", "Purchase", {
           value: totalCOP,
           currency: "COP",
           content_name: servicio
-        });
+        }, { eventID: eventId });
       }
 
-      // 2. Envío por API de Conversiones (Servidor vía Google Apps Script)
       fetch(META_CAPI_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({
+          evento: "Purchase",
+          event_id: eventId,
           id: cita.id || "",
           telefono: telefono,
+          nombre: (cita.paciente || "").trim().toLowerCase(),
+          ciudad: ciudad,
           valor: totalCOP,
           servicio: servicio
         })
-      }).catch(err => console.error("Error enviando a Meta CAPI:", err));
+      }).catch(err => console.error("Error enviando Purchase a Meta CAPI:", err));
     }
 
-    // Semillas iniciales (solo se guardan en Firebase si la colección está totalmente vacía por primera vez)
+    function enviarLeadAMeta(lead) {
+      if (lead.origen === "REFERIDO" || lead.estado === "referido") return false;
+      const telefono = limpiarTelefonoCO(lead.contacto);
+      if (!telefono) return false; // Si es @usuario o no tiene número real, no se envía a Meta
+
+      const eventId = `lead_base_${lead.id || Date.now()}`;
+      if (typeof fbq === "function") {
+        fbq("track", "Lead", {
+          content_name: `Base WhatsApp - ${lead.eco || "ECOGRAFIA"}`
+        }, { eventID: eventId });
+      }
+
+      fetch(META_CAPI_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          evento: "Lead",
+          event_id: eventId,
+          id: lead.id || "",
+          telefono: telefono,
+          nombre: (lead.nombre || "").trim().toLowerCase(),
+          ciudad: (lead.ciudad || "bucaramanga").trim().toLowerCase(),
+          valor: 0,
+          servicio: lead.eco || "ECOGRAFIA"
+        })
+      }).catch(err => console.error("Error enviando Lead a Meta CAPI:", err));
+      return true;
+    }
+
     const SEMILLA_PAQUETES = [
       { nombre: "ABDOMEN", precio: 160000 },
       { nombre: "TRANSVAGINAL", precio: 160000 },
@@ -448,6 +736,17 @@
       { nombre: "POPAYÁN", tipo: "BRIGADA", direccion: "Sede Brigada Popayán", jornada: "completa", horaInicio: "08:00", horaFin: "16:00", intervalo: 30 }
     ];
 
+    const SEMILLA_CIUDADES = [
+      { nombre: "BUCARAMANGA" },
+      { nombre: "BARRANCABERMEJA" },
+      { nombre: "PASTO" },
+      { nombre: "POPAYÁN" },
+      { nombre: "NEIVA" },
+      { nombre: "IBAGUÉ" },
+      { nombre: "VILLAVICENCIO" },
+      { nombre: "MONTERÍA" }
+    ];
+
     const SEMILLA_ASESORAS = [
       { nombre: "TATIANA", activa: true },
       { nombre: "NATALY", activa: true },
@@ -456,9 +755,10 @@
     ];
 
     async function inicializarSemillas() {
-      const [sp, sr, sa] = await Promise.all([
+      const [sp, sr, sc, sa] = await Promise.all([
         getDocs(paquetesRef),
         getDocs(rutasRef),
+        getDocs(ciudadesRef),
         getDocs(asesorasRef)
       ]);
       if (sp.empty && !localStorage.getItem("ecoalfa_seed_paq")) {
@@ -469,6 +769,10 @@
         localStorage.setItem("ecoalfa_seed_rut", "1");
         for (const r of SEMILLA_RUTAS) await addDoc(rutasRef, r);
       }
+      if (sc.empty && !localStorage.getItem("ecoalfa_seed_ciu")) {
+        localStorage.setItem("ecoalfa_seed_ciu", "1");
+        for (const c of SEMILLA_CIUDADES) await addDoc(ciudadesRef, c);
+      }
       if (sa.empty && !localStorage.getItem("ecoalfa_seed_ase")) {
         localStorage.setItem("ecoalfa_seed_ase", "1");
         for (const a of SEMILLA_ASESORAS) await addDoc(asesorasRef, a);
@@ -476,10 +780,31 @@
     }
     inicializarSemillas();
 
+    let tabActiva = "agenda";
     let citas = [];
+    let leads = [];
     let rutas = [];
+    let ciudades = [];
     let asesoras = [];
     let paquetes = [];
+
+    window.cambiarTab = (tab) => {
+      tabActiva = tab;
+      document.getElementById("vistaAgenda").classList.toggle("hidden", tab !== "agenda");
+      document.getElementById("vistaBase").classList.toggle("hidden", tab !== "base");
+
+      const btnA = document.getElementById("tabBtnAgenda");
+      const btnB = document.getElementById("tabBtnBase");
+      if (tab === "agenda") {
+        btnA.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold transition bg-slate-900 text-white shadow-sm";
+        btnB.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100";
+        renderizar();
+      } else {
+        btnB.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold transition bg-amber-500 text-white shadow-sm";
+        btnA.className = "px-5 py-2.5 rounded-xl text-sm font-extrabold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100";
+        renderizarLeads();
+      }
+    };
 
     function obtenerEstadoColor(c) {
       if (c.estadoColor) return c.estadoColor;
@@ -493,8 +818,16 @@
       rojo:     "bg-rose-100/90 hover:bg-rose-100"
     };
 
+    const ESTILOS_LEAD = {
+      seguimiento: "bg-amber-100/90 hover:bg-amber-100",
+      agendo:      "bg-emerald-100/90 hover:bg-emerald-100",
+      referido:    "bg-orange-100/90 hover:bg-orange-100"
+    };
+
     const hoy = new Date();
-    document.getElementById("filtroMes").value = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+    const mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+    document.getElementById("filtroMes").value = mesActual;
+    document.getElementById("filtroLeadMes").value = mesActual;
 
     function poblarPaquetes() {
       const fPaquete = document.getElementById("fPaquete");
@@ -516,6 +849,31 @@
               <button onclick="editarPaquete('${p.id}')" class="text-[11px] font-semibold text-blue-600 hover:underline">Editar</button>
               <button onclick="eliminarPaquete('${p.id}')" class="text-[11px] font-semibold text-rose-500 hover:underline">Eliminar</button>
             </div>
+          </div>
+        `).join("");
+    }
+
+    function poblarCiudades() {
+      const lCiudad = document.getElementById("lCiudad");
+      const filtroLeadCiudad = document.getElementById("filtroLeadCiudad");
+      const valActual = lCiudad.value;
+      const valFiltro = filtroLeadCiudad.value;
+
+      lCiudad.innerHTML = ciudades.map(c =>
+        `<option value="${c.nombre}">${c.nombre}</option>`
+      ).join("");
+      if ([...lCiudad.options].some(o => o.value === valActual)) lCiudad.value = valActual;
+
+      filtroLeadCiudad.innerHTML = `<option value="TODAS">Todas</option>` +
+        ciudades.map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join("");
+      if ([...filtroLeadCiudad.options].some(o => o.value === valFiltro)) filtroLeadCiudad.value = valFiltro;
+
+      document.getElementById("listaCiudadesUI").innerHTML = ciudades.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-4">No hay ciudades registradas. Agrega una arriba.</p>`
+        : ciudades.map(c => `
+          <div class="flex items-center justify-between border border-slate-200 rounded-xl p-2.5 bg-white">
+            <span class="text-xs font-extrabold text-slate-900">${c.nombre}</span>
+            <button onclick="eliminarCiudad('${c.id}')" class="text-[11px] font-semibold text-rose-500 hover:underline">Eliminar</button>
           </div>
         `).join("");
     }
@@ -601,15 +959,23 @@
 
     function poblarAsesoras() {
       const fAsesor = document.getElementById("fAsesor");
+      const lAsesor = document.getElementById("lAsesor");
       const filtroAsesor = document.getElementById("filtroAsesor");
+      const filtroLeadAsesor = document.getElementById("filtroLeadAsesor");
       const valFiltro = filtroAsesor.value;
+      const valLeadFiltro = filtroLeadAsesor.value;
 
       const activas = asesoras.filter(a => a.activa !== false);
-      fAsesor.innerHTML = activas.map(a => `<option value="${a.nombre}">${a.nombre}</option>`).join("");
+      const optsActivas = activas.map(a => `<option value="${a.nombre}">${a.nombre}</option>`).join("");
+      fAsesor.innerHTML = optsActivas;
+      lAsesor.innerHTML = optsActivas;
 
-      filtroAsesor.innerHTML = `<option value="TODAS">Todas</option>` +
+      const optsTodas = `<option value="TODAS">Todas</option>` +
         asesoras.map(a => `<option value="${a.nombre}">${a.nombre}${a.activa === false ? " (Inactiva)" : ""}</option>`).join("");
+      filtroAsesor.innerHTML = optsTodas;
+      filtroLeadAsesor.innerHTML = optsTodas;
       if ([...filtroAsesor.options].some(o => o.value === valFiltro)) filtroAsesor.value = valFiltro;
+      if ([...filtroLeadAsesor.options].some(o => o.value === valLeadFiltro)) filtroLeadAsesor.value = valLeadFiltro;
 
       document.getElementById("listaAsesorasUI").innerHTML = asesoras.length === 0
         ? `<p class="text-xs text-slate-400 text-center py-4">No hay asesoras registradas. Agrega una arriba.</p>`
@@ -668,10 +1034,17 @@
       poblarPaquetes();
     });
 
+    onSnapshot(ciudadesRef, (snap) => {
+      ciudades = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
+      poblarCiudades();
+      renderizarLeads();
+    });
+
     onSnapshot(asesorasRef, (snap) => {
       asesoras = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
       poblarAsesoras();
       renderizar();
+      renderizarLeads();
     });
 
     onSnapshot(rutasRef, (snap) => {
@@ -692,6 +1065,14 @@
       document.getElementById("statusText").textContent = "Error de conexión";
     });
 
+    const qLeads = query(leadsRef, orderBy("fecha", "desc"));
+    onSnapshot(qLeads, (snap) => {
+      leads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById("badgeLeadsCount").textContent = leads.length;
+      renderizarLeads();
+    });
+
+    // --- AGENDA ---
     function obtenerFiltradas() {
       const mes = document.getElementById("filtroMes").value;
       const ruta = document.getElementById("filtroRuta").value;
@@ -733,19 +1114,13 @@
         const vPost = Number(c.valorPost || 0);
 
         if (est === "amarillo") amarillo++;
-        if (est === "verde") {
-          verde++;
-          sumPaq += vPaq;
-        }
+        if (est === "verde") { verde++; sumPaq += vPaq; }
         if (est === "rojo") rojo++;
         sumPost += vPost;
 
         if (!statsAsesor[c.asesor]) statsAsesor[c.asesor] = { citas: 0, asistio: 0, paq: 0, post: 0 };
         statsAsesor[c.asesor].citas++;
-        if (est === "verde") {
-          statsAsesor[c.asesor].asistio++;
-          statsAsesor[c.asesor].paq += vPaq;
-        }
+        if (est === "verde") { statsAsesor[c.asesor].asistio++; statsAsesor[c.asesor].paq += vPaq; }
         statsAsesor[c.asesor].post += vPost;
 
         let contactoHTML = `<span class="text-slate-400 text-xs">Sin dato</span>`;
@@ -796,7 +1171,6 @@
       });
 
       empty.classList.toggle("hidden", lista.length > 0);
-
       document.getElementById("kpiTotal").textContent = total;
       document.getElementById("kpiAmarillo").textContent = amarillo;
       document.getElementById("kpiVerde").textContent = verde;
@@ -825,7 +1199,198 @@
       }).join("");
     };
 
-    // Dispara evento Purchase en Meta Pixel + API de Conversiones (CAPI) cuando pasa a Verde
+    // --- BASE WHATSAPP (LEADS) ---
+    function obtenerLeadsFiltrados() {
+      const mes = document.getElementById("filtroLeadMes").value;
+      const asesor = document.getElementById("filtroLeadAsesor").value;
+      const ciudad = document.getElementById("filtroLeadCiudad").value;
+      const estado = document.getElementById("filtroLeadEstado").value;
+      const eco = document.getElementById("filtroLeadEco").value;
+      const txt = document.getElementById("buscadorLeads").value.toLowerCase();
+
+      return leads.filter(l => {
+        const mesL = (l.fecha || "").slice(0, 7);
+        const okMes = !mes || mesL === mes;
+        const okAse = asesor === "TODAS" || l.asesor === asesor;
+        const okCiu = ciudad === "TODAS" || (l.ciudad || "BUCARAMANGA") === ciudad;
+        const okEst = estado === "TODOS" || l.estado === estado;
+        const okEco = eco === "TODAS" || l.eco === eco;
+        const okTxt = `${l.contacto} ${l.nombre} ${l.eco} ${l.ciudad} ${l.obs}`.toLowerCase().includes(txt);
+        return okMes && okAse && okCiu && okEst && okEco && okTxt;
+      });
+    }
+
+    window.renderizarLeads = () => {
+      const lista = obtenerLeadsFiltrados();
+      const tbody = document.getElementById("tablaLeadsBody");
+      const empty = document.getElementById("emptyStateLeads");
+      tbody.innerHTML = "";
+
+      let seg = 0, agendo = 0, ref = 0, arrobas = 0;
+
+      lista.forEach(l => {
+        const est = l.estado || "seguimiento";
+        if (est === "seguimiento") seg++;
+        if (est === "agendo") agendo++;
+        if (est === "referido") ref++;
+        const esArroba = (l.contacto || "").startsWith("@");
+        if (esArroba) arrobas++;
+
+        let contactoHTML = `<span class="text-slate-400 text-xs">Sin dato</span>`;
+        if (esArroba) {
+          contactoHTML = `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-pink-50 text-pink-700 border border-pink-200">${l.contacto}</span>`;
+        } else if (limpiarTelefonoCO(l.contacto)) {
+          const tel = limpiarTelefonoCO(l.contacto);
+          contactoHTML = `<a href="https://wa.me/${tel}" target="_blank" class="text-emerald-700 hover:underline font-bold tabular-nums">${l.contacto}</a>`;
+        } else {
+          contactoHTML = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-600">${l.contacto || "-"}</span>`;
+        }
+
+        const metaBadge = l.metaEnviado
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Lead ✔</span>`
+          : (esArroba || est === "referido" || !limpiarTelefonoCO(l.contacto))
+            ? `<span class="text-[10px] text-slate-400 font-semibold">No aplica</span>`
+            : `<button onclick="reenviarLeadAMeta('${l.id}')" class="text-[10px] font-bold text-blue-600 hover:underline">Enviar</button>`;
+
+        const tr = document.createElement("tr");
+        tr.className = `transition-colors ${ESTILOS_LEAD[est] || ESTILOS_LEAD.seguimiento}`;
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 whitespace-nowrap text-xs font-bold text-slate-900 tabular-nums">${l.fecha || ""}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <div class="flex items-center justify-center gap-1.5">
+              <button title="Amarillo: Seguimiento / Info enviada" onclick="pintarLead('${l.id}', 'seguimiento')" class="w-5 h-5 rounded-full border-2 transition ${est === 'seguimiento' ? 'bg-amber-400 border-amber-700 scale-110' : 'bg-amber-100 border-amber-300'}"></button>
+              <button title="Verde: Agendó" onclick="pintarLead('${l.id}', 'agendo')" class="w-5 h-5 rounded-full border-2 transition ${est === 'agendo' ? 'bg-emerald-500 border-emerald-800 scale-110' : 'bg-emerald-100 border-emerald-300'}"></button>
+              <button title="Naranja: Referido / No es de pauta" onclick="pintarLead('${l.id}', 'referido')" class="w-5 h-5 rounded-full border-2 transition ${est === 'referido' ? 'bg-orange-500 border-orange-800 scale-110' : 'bg-orange-100 border-orange-300'}"></button>
+            </div>
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-white/80 border border-slate-200 text-slate-800">${l.asesor || ""}</span></td>
+          <td class="py-2.5 px-3 whitespace-nowrap text-xs">${contactoHTML}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-900 text-xs">${l.nombre || "-"}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-white/80 border border-slate-200 text-slate-800 text-[11px] font-bold">${l.eco || ""}</span></td>
+          <td class="py-2.5 px-3 text-xs font-semibold text-slate-700">${l.ciudad || "BUCARAMANGA"}</td>
+          <td class="py-2.5 px-3 text-[11px] text-slate-600 max-w-[220px] truncate" title="${l.obs || ""}">${l.obs || "-"}</td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap">${metaBadge}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap text-center space-x-2">
+            <button onclick="pasarLeadAAgenda('${l.id}')" class="text-[11px] font-extrabold text-emerald-700 hover:underline">→ Agenda</button>
+            <button onclick="editarLead('${l.id}')" class="text-xs font-bold text-blue-700 hover:underline">Editar</button>
+            <button onclick="borrarLead('${l.id}')" class="text-xs font-bold text-rose-600 hover:underline">Borrar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      empty.classList.toggle("hidden", lista.length > 0);
+      document.getElementById("kpiLeadTotal").textContent = lista.length;
+      document.getElementById("kpiLeadSeg").textContent = seg;
+      document.getElementById("kpiLeadAgendo").textContent = agendo;
+      document.getElementById("kpiLeadRef").textContent = ref;
+      document.getElementById("kpiLeadArroba").textContent = arrobas;
+    };
+
+    window.abrirModalLead = () => {
+      document.getElementById("formLead").reset();
+      document.getElementById("leadEditId").value = "";
+      document.getElementById("tituloModalLead").textContent = "Registrar Lead en Base";
+      document.getElementById("lFecha").value = new Date().toISOString().slice(0, 10);
+      const selC = document.getElementById("lCiudad");
+      if ([...selC.options].some(o => o.value === "BUCARAMANGA")) selC.value = "BUCARAMANGA";
+      document.getElementById("lEstado").value = "seguimiento";
+      document.getElementById("lOrigen").value = "PAUTA";
+      document.getElementById("modalLead").classList.remove("hidden");
+      document.getElementById("modalLead").classList.add("flex");
+    };
+    window.cerrarModalLead = () => {
+      document.getElementById("modalLead").classList.add("hidden");
+      document.getElementById("modalLead").classList.remove("flex");
+    };
+    window.editarLead = (id) => {
+      const l = leads.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById("leadEditId").value = l.id;
+      document.getElementById("tituloModalLead").textContent = "Editar Lead en Base";
+      document.getElementById("lFecha").value = l.fecha || "";
+      document.getElementById("lAsesor").value = l.asesor || "";
+      document.getElementById("lContacto").value = l.contacto || "";
+      document.getElementById("lNombre").value = l.nombre || "";
+      document.getElementById("lEco").value = l.eco || "ABDOMINAL";
+      const selC = document.getElementById("lCiudad");
+      const ciuVal = (l.ciudad || "BUCARAMANGA").toUpperCase();
+      if ([...selC.options].some(o => o.value === ciuVal)) {
+        selC.value = ciuVal;
+      } else {
+        const opt = document.createElement("option");
+        opt.value = ciuVal;
+        opt.textContent = ciuVal;
+        selC.appendChild(opt);
+        selC.value = ciuVal;
+      }
+      document.getElementById("lEstado").value = l.estado || "seguimiento";
+      document.getElementById("lOrigen").value = l.origen || "PAUTA";
+      document.getElementById("lObs").value = l.obs || "";
+      document.getElementById("modalLead").classList.remove("hidden");
+      document.getElementById("modalLead").classList.add("flex");
+    };
+    window.guardarLead = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("leadEditId").value;
+      const payload = {
+        fecha: document.getElementById("lFecha").value,
+        asesor: document.getElementById("lAsesor").value,
+        contacto: document.getElementById("lContacto").value.trim(),
+        nombre: document.getElementById("lNombre").value.trim().toUpperCase(),
+        eco: document.getElementById("lEco").value,
+        ciudad: document.getElementById("lCiudad").value.trim().toUpperCase() || "BUCARAMANGA",
+        estado: document.getElementById("lEstado").value,
+        origen: document.getElementById("lOrigen").value,
+        obs: document.getElementById("lObs").value.trim().toUpperCase()
+      };
+
+      if (id) {
+        await updateDoc(doc(db, "leads_base_ecoalfa", id), payload);
+      } else {
+        const docRef = await addDoc(leadsRef, { ...payload, metaEnviado: false, creadoEn: serverTimestamp() });
+        const enviado = enviarLeadAMeta({ id: docRef.id, ...payload });
+        if (enviado) {
+          await updateDoc(doc(db, "leads_base_ecoalfa", docRef.id), { metaEnviado: true });
+        }
+      }
+      cerrarModalLead();
+    };
+    window.pintarLead = async (id, estado) => {
+      await updateDoc(doc(db, "leads_base_ecoalfa", id), { estado });
+    };
+    window.reenviarLeadAMeta = async (id) => {
+      const l = leads.find(x => x.id === id);
+      if (!l) return;
+      const ok = enviarLeadAMeta(l);
+      if (ok) {
+        await updateDoc(doc(db, "leads_base_ecoalfa", id), { metaEnviado: true });
+      }
+    };
+    window.borrarLead = async (id) => {
+      if (confirm("¿Seguro que deseas eliminar este registro de la Base?")) {
+        await deleteDoc(doc(db, "leads_base_ecoalfa", id));
+      }
+    };
+    window.pasarLeadAAgenda = (id) => {
+      const l = leads.find(x => x.id === id);
+      if (!l) return;
+      cambiarTab("agenda");
+      abrirModalCita();
+      document.getElementById("fAsesor").value = l.asesor || "";
+      document.getElementById("fPaciente").value = l.nombre || "";
+      document.getElementById("fTel").value = l.contacto || "";
+      document.getElementById("fObs").value = l.obs || "";
+      const mapEco = { ABDOMINAL: "ABDOMEN", TRANSVAGINAL: "TRANSVAGINAL", PROSTATA: "PRÓSTATA" };
+      const paq = mapEco[l.eco];
+      if (paq && [...document.getElementById("fPaquete").options].some(o => o.value === paq)) {
+        document.getElementById("fPaquete").value = paq;
+        autoCompletarValor();
+      }
+      updateDoc(doc(db, "leads_base_ecoalfa", id), { estado: "agendo" });
+    };
+
+    // --- CITAS (AGENDA) ---
     window.pintarFila = async (id, color) => {
       const c = citas.find(x => x.id === id);
       const estadoAnterior = c ? obtenerEstadoColor(c) : "";
@@ -848,7 +1413,7 @@
       document.getElementById("formCita").reset();
       document.getElementById("editId").value = "";
       document.getElementById("tituloModalCita").textContent = "Registrar Nueva Cita";
-      document.getElementById("fFecha").value = `${document.getElementById("filtroMes").value}-01`;
+      document.getElementById("fFecha").value = new Date().toISOString().slice(0, 10);
       document.getElementById("fValorPost").value = 0;
       document.getElementById("fEstadoColor").value = "agendado";
       autoCompletarValor();
@@ -956,11 +1521,8 @@
         nombre: document.getElementById("pNombre").value.trim().toUpperCase(),
         precio: Number(document.getElementById("pPrecio").value || 0)
       };
-      if (id) {
-        await updateDoc(doc(db, "paquetes_ecoalfa", id), payload);
-      } else {
-        await addDoc(paquetesRef, payload);
-      }
+      if (id) await updateDoc(doc(db, "paquetes_ecoalfa", id), payload);
+      else await addDoc(paquetesRef, payload);
       resetFormPaquete();
     };
     window.eliminarPaquete = async (id) => {
@@ -996,6 +1558,32 @@
       if (confirm("¿Seguro que deseas eliminar esta ruta?")) await deleteDoc(doc(db, "rutas_ecoalfa", id));
     };
 
+    // Modales de Ciudades
+    window.abrirModalCiudades = () => {
+      document.getElementById("modalCiudades").classList.remove("hidden");
+      document.getElementById("modalCiudades").classList.add("flex");
+    };
+    window.cerrarModalCiudades = () => {
+      document.getElementById("modalCiudades").classList.add("hidden");
+      document.getElementById("modalCiudades").classList.remove("flex");
+    };
+    window.crearCiudad = async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("cNombre").value.trim().toUpperCase();
+      if (!nombre) return;
+      if (ciudades.some(c => c.nombre === nombre)) {
+        alert("Esa ciudad ya está en la lista.");
+        return;
+      }
+      await addDoc(ciudadesRef, { nombre });
+      document.getElementById("cNombre").value = "";
+    };
+    window.eliminarCiudad = async (id) => {
+      if (confirm("¿Seguro que deseas eliminar esta ciudad de la lista?")) {
+        await deleteDoc(doc(db, "ciudades_ecoalfa", id));
+      }
+    };
+
     // Modales de Asesoras
     window.abrirModalAsesoras = () => {
       document.getElementById("modalAsesoras").classList.remove("hidden");
@@ -1020,7 +1608,26 @@
       if (confirm("¿Seguro que deseas eliminar esta asesora?")) await deleteDoc(doc(db, "asesoras_ecoalfa", id));
     };
 
-    window.exportarCSV = () => {
+    // Exportar CSV según la pestaña activa
+    window.exportarCSVActivo = () => {
+      if (tabActiva === "base") {
+        const lista = obtenerLeadsFiltrados();
+        const headers = ["FECHA", "ESTADO", "ORIGEN", "ASESORA", "CONTACTO_WHATSAPP", "TELEFONO_LIMPIO_META", "NOMBRE", "ECOGRAFIA", "CIUDAD", "OBSERVACIONES", "ENVIADO_A_META"];
+        const rows = lista.map(l => [
+          l.fecha, (l.estado || "").toUpperCase(), l.origen || "PAUTA", l.asesor,
+          `"${(l.contacto || "").replace(/"/g, '""')}"`, limpiarTelefonoCO(l.contacto),
+          `"${(l.nombre || "").replace(/"/g, '""')}"`, l.eco, l.ciudad || "BUCARAMANGA",
+          `"${(l.obs || "").replace(/"/g, '""')}"`, l.metaEnviado ? "SI" : "NO"
+        ].join(","));
+        const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `EcoAlfa_BASE_${document.getElementById("filtroLeadMes").value}.csv`;
+        a.click();
+        return;
+      }
+
       const lista = obtenerFiltradas();
       const headers = ["RUTA", "FECHA", "HORA", "ESTADO_COLOR", "ASESOR", "PACIENTE", "TELEFONO", "PAQUETE", "VALOR_PAQUETE", "VALOR_COMPRA_POST", "TOTAL_COP", "OBSERVACIONES"];
       const rows = lista.map(c => {
@@ -1036,7 +1643,7 @@
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `EcoAlfa_${document.getElementById("filtroMes").value}.csv`;
+      a.download = `EcoAlfa_AGENDA_${document.getElementById("filtroMes").value}.csv`;
       a.click();
     };
   </script>
