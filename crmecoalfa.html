@@ -378,6 +378,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, addDoc, getDocs, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    const META_CAPI_URL = "https://script.google.com/macros/s/AKfycbxoogJi-VEzhIKSk1a3XvYVchXTHXi4a0a0Vza38_5zJCUC851UBtptqQsTSoUMYcVM/exec";
+
     const firebaseConfig = {
       apiKey: "AIzaSyBX5HXzcA8XMtTqD5GHdt3oUi1ZIt23DiE",
       authDomain: "ecoalfa-crm.firebaseapp.com",
@@ -394,6 +396,34 @@
     const rutasRef = collection(db, "rutas_ecoalfa");
     const asesorasRef = collection(db, "asesoras_ecoalfa");
     const paquetesRef = collection(db, "paquetes_ecoalfa");
+
+    function enviarCompraAMeta(cita) {
+      const totalCOP = Number(cita.valor || 0) + Number(cita.valorPost || 0);
+      const servicio = cita.paquete || "ECOGRAFIA";
+      const telefono = cita.tel && !cita.tel.startsWith("@") ? cita.tel : "";
+
+      // 1. Envío por Píxel (Navegador)
+      if (typeof fbq === "function") {
+        fbq("track", "Purchase", {
+          value: totalCOP,
+          currency: "COP",
+          content_name: servicio
+        });
+      }
+
+      // 2. Envío por API de Conversiones (Servidor vía Google Apps Script)
+      fetch(META_CAPI_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          id: cita.id || "",
+          telefono: telefono,
+          valor: totalCOP,
+          servicio: servicio
+        })
+      }).catch(err => console.error("Error enviando a Meta CAPI:", err));
+    }
 
     // Semillas iniciales (solo se guardan en Firebase si la colección está totalmente vacía por primera vez)
     const SEMILLA_PAQUETES = [
@@ -795,19 +825,15 @@
       }).join("");
     };
 
-    // Dispara evento Purchase en Meta Pixel cuando se marca en Verde
+    // Dispara evento Purchase en Meta Pixel + API de Conversiones (CAPI) cuando pasa a Verde
     window.pintarFila = async (id, color) => {
+      const c = citas.find(x => x.id === id);
+      const estadoAnterior = c ? obtenerEstadoColor(c) : "";
+
       await updateDoc(doc(db, "citas_ecoalfa", id), { estadoColor: color, compran: color === "verde" });
-      if (color === "verde" && typeof fbq === "function") {
-        const c = citas.find(x => x.id === id);
-        if (c) {
-          const totalCOP = Number(c.valor || 0) + Number(c.valorPost || 0);
-          fbq('track', 'Purchase', {
-            value: totalCOP,
-            currency: 'COP',
-            content_name: c.paquete || 'ECOGRAFIA'
-          });
-        }
+
+      if (color === "verde" && estadoAnterior !== "verde" && c) {
+        enviarCompraAMeta({ ...c, id: id });
       }
     };
 
@@ -860,6 +886,9 @@
       const id = document.getElementById("editId").value;
       const color = document.getElementById("fEstadoColor").value;
       const vPost = Number(document.getElementById("fValorPost").value || 0);
+      const citaAnterior = id ? citas.find(x => x.id === id) : null;
+      const estadoAnterior = citaAnterior ? obtenerEstadoColor(citaAnterior) : "";
+
       const payload = {
         ruta: document.getElementById("fRuta").value,
         asesor: document.getElementById("fAsesor").value,
@@ -875,10 +904,17 @@
         compran: color === "verde",
         obs: document.getElementById("fObs").value.trim().toUpperCase()
       };
+
       if (id) {
         await updateDoc(doc(db, "citas_ecoalfa", id), payload);
+        if (color === "verde" && estadoAnterior !== "verde") {
+          enviarCompraAMeta({ id: id, ...payload });
+        }
       } else {
-        await addDoc(citasRef, { ...payload, creadoEn: serverTimestamp() });
+        const docRef = await addDoc(citasRef, { ...payload, creadoEn: serverTimestamp() });
+        if (color === "verde") {
+          enviarCompraAMeta({ id: docRef.id, ...payload });
+        }
       }
       cerrarModalCita();
     };
